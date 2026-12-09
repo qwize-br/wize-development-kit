@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-en-dark.svg">
+    <img src="docs/assets/banner-en-light.svg" alt="Wize Development Kit: from brief to tested code, with 10 AI agents inside your AI IDE." width="100%">
+  </picture>
+</p>
+
 # Wize Development Kit
 
 > **Full-lifecycle AI-assisted development kit** — takes a project from brief to tested implementation through 10 specialized agents, with a Test Architect, a Whiteport UX studio, and an AI Pentester embedded. Runs inside your AI IDE.
@@ -27,14 +34,35 @@ Wize Development Kit (WDK) is an installable **AI agent stack** that runs inside
 
 It is **file-first and zero-runtime**: the agents are Markdown skills your IDE reads; the tooling is plain Node (a single runtime dependency, `prompts`, powers the interactive installer — nothing is added to your project). Nothing is mocked — every step reads the previous artifact and writes a real one.
 
+### The lifecycle
+
+Each step writes a file under `.wize/` that the next persona reads. Wizer routes every demand to the right step.
+
+```mermaid
+flowchart TB
+    subgraph plan["Analysis and planning"]
+        direction LR
+        W(["Wizer<br/>routes the demand"]) --> B["Brief<br/>Pepper Potts"] --> P["PRD<br/>Maria Hill"] --> U["UX<br/>Mantis"]
+    end
+    subgraph build["Solutioning and implementation"]
+        direction LR
+        A["Architecture<br/>Nick Fury, Tony Stark"] --> S["Stories<br/>Tony Stark"] --> C["Code with TDD<br/>Shuri"] --> G{{"Test gate<br/>Hawkeye"}}
+    end
+    plan --> build
+```
+
+Peggy Carter (docs) works across all phases, and Natasha Romanoff joins when the Security profile is installed. A small, well-scoped change goes straight to Shuri through `/wize-quick-dev`.
+
 ### Profiles (combinable in monorepos)
 
-| Profile | What it adds |
-|---|---|
-| **Wize Dev Core** | Full lifecycle (analysis → plan → solution → implementation) + Test Architect + Whiteport UX + Agent Builder. Always installed. |
-| **Wize Web Dev** *(overlay)* | Web scaffolds, landing-page spec (conversion goal, message, gate criteria), SEO, analytics, WCAG playbook for Mantis, Playwright/Vitest for Hawkeye. |
-| **Wize App Development** *(overlay)* | Mobile scaffolds, store listing, App Store review gate (rejection-risk audit at publication), platform guidelines (HIG / Material 3), Detox/Maestro for Hawkeye. |
-| **Wize Security** *(overlay)* | **AI Pentester.** File-first pentest pipeline (recon → enumerate → SAST → DAST → report) driven by **Natasha Romanoff**, the `red-teamer` persona, with a scope gate, OWASP/CVSS classification, and a stakeholder report. |
+| Profile | What it adds | Entries in Claude Code |
+|---|---|---|
+| **Wize Dev Core** | Full lifecycle (analysis → plan → solution → implementation) + Test Architect + Whiteport UX + Agent Builder. Always installed. | 76: 10 personas, the `/wize` alias, 65 workflows and skills |
+| **Wize Web Dev** *(overlay)* | Web scaffolds, landing-page spec (conversion goal, message, gate criteria), SEO, analytics, WCAG playbook for Mantis, Playwright/Vitest for Hawkeye. | +4: `wize-web-scaffold`, `wize-web-landing-page`, `wize-web-seo-audit`, `wize-web-deploy` |
+| **Wize App Development** *(overlay)* | Mobile scaffolds, store listing, App Store review gate (rejection-risk audit at publication), platform guidelines (HIG / Material 3), Detox/Maestro for Hawkeye. | +4: `wize-app-scaffold`, `wize-app-store-listing`, `wize-app-store-review`, `wize-app-release-channels` |
+| **Wize Security** *(overlay)* | **AI Pentester.** File-first pentest pipeline (recon → enumerate → SAST → DAST → report) driven by **Natasha Romanoff**, the `red-teamer` persona, with a scope gate, OWASP/CVSS classification, and a stakeholder report. | +4: `wize-sec-scope`, `wize-sec-recon`, `wize-sec-enumerate`, `wize-sec-pentest` |
+
+The last column counts what a fresh `install --targets claude-code` writes to `.claude/skills/` on v0.29.0. Core already renders Natasha's persona file; her four pentest skills come with Wize Security.
 
 ---
 
@@ -64,6 +92,30 @@ The installer asks:
 After install, open your IDE and say:
 
 > "Activate Wizer and brief him on the project."
+
+---
+
+## Install from Orca
+
+If you work in [Orca](https://orca.dev), a side panel can install the kit for you. The plugin lives in [`integrations/orca-plugin/`](integrations/orca-plugin/). It runs `git init -b main` when the folder is not a repository yet, shows which profiles are installed, and opens a terminal with `npx wize-dev-kit install`, or with `hydrate` when you add profiles to an installed kit.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/orca-panel-dark.png">
+    <img src="docs/assets/orca-panel-light.png" alt="Three states of the Wize Kit panel in Orca: a new folder without Git, the same folder after the install, and an installed kit getting the App profile." width="100%">
+  </picture>
+</p>
+
+<p align="center"><em>Illustrative image: rendered from a mock of the panel with sample data, not a capture of the plugin running. The panel text is in Portuguese.</em></p>
+
+```bash
+git clone https://github.com/qwize-br/wize-development-kit.git
+orca plugin install "$PWD/wize-development-kit/integrations/orca-plugin"
+```
+
+Orca lists the three permissions the plugin asks for (`workspace:read`, `terminal:send`, `settings:own`) and prints a fingerprint. Check them and run the same command again with `--approve <fingerprint>`. It needs Orca 1.4.247 or newer and a local workspace (no SSH or WSL).
+
+The plugin has its own version, starting at 0.1.0; the `vX.Y.Z` tags of this repository are kit releases. It is not part of the npm package. Usage, settings and permissions: [`integrations/orca-plugin/README.md`](integrations/orca-plugin/README.md) (in Portuguese).
 
 ---
 
@@ -294,6 +346,7 @@ npx wize-dev-kit version-check [--json] [--exit-code]  # pin, hydration and regi
 - [`CHANGELOG.md`](CHANGELOG.md) — release history.
 - [`docs/WORKTREES.md`](docs/WORKTREES.md) — worktrees, hydrate, hooks and the update flow.
 - [`docs/harnesses/`](docs/harnesses/) — one doc per [supported harness](#supported-harnesses), in English + [pt-BR](README.pt-BR.md#harnesses-suportadas).
+- [`integrations/orca-plugin/`](integrations/orca-plugin/) — the Orca plugin that installs the kit from a side panel ([Install from Orca](#install-from-orca)).
 
 ---
 

@@ -1,0 +1,28 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "wize-kit-installer",
+  "name": "Wize Kit",
+  "version": "0.1.0",
+  "description": "Ativa o Git no workspace (se faltar) e instala o Wize Dev Kit: Web, App e/ou Pentest.",
+  "engines": { "orca": ">=1.4.247" },
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "contributes": {
+    "panels": [{ "id": "install", "title": "Wize Kit", "icon": "package", "entry": "panel.html" }],
+    "settings": [
+      {
+        "key": "targets",
+        "title": "IDE targets do kit",
+        "description": "Códigos separados por vírgula passados a --targets (ex.: claude-code,codex,cursor,generic).",
+        "type": "string",
+        "default": "claude-code,codex,generic"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "terminal:send" },
+    { "kind": "settings:own" }
+  ]
+}
