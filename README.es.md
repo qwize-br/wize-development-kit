@@ -39,14 +39,16 @@ Es **file-first y zero-runtime**: los agentes son skills en Markdown que tu IDE 
 Cada paso escribe un archivo en `.wize/` que la siguiente persona lee. Wizer dirige cada demanda al paso correcto.
 
 ```mermaid
-flowchart LR
-    W(["Wizer<br/>dirige la demanda"]) --> B["Brief<br/>Pepper Potts"]
-    B --> P["PRD<br/>Maria Hill"]
-    P --> U["UX<br/>Mantis"]
-    U --> A["Arquitectura<br/>Nick Fury, Tony Stark"]
-    A --> S["Stories<br/>Tony Stark"]
-    S --> C["Código con TDD<br/>Shuri"]
-    C --> G{{"Gate de pruebas<br/>Hawkeye"}}
+flowchart TB
+    subgraph plan["Análisis y planificación"]
+        direction LR
+        W(["Wizer<br/>dirige la demanda"]) --> B["Brief<br/>Pepper Potts"] --> P["PRD<br/>Maria Hill"] --> U["UX<br/>Mantis"]
+    end
+    subgraph build["Solución e implementación"]
+        direction LR
+        A["Arquitectura<br/>Nick Fury, Tony Stark"] --> S["Stories<br/>Tony Stark"] --> C["Código con TDD<br/>Shuri"] --> G{{"Gate de pruebas<br/>Hawkeye"}}
+    end
+    plan --> build
 ```
 
 Peggy Carter (docs) trabaja en todas las fases, y Natasha Romanoff entra cuando el perfil Security está instalado. Un cambio pequeño y bien delimitado va directo a Shuri con `/wize-quick-dev`.

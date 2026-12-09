@@ -39,14 +39,16 @@ O Wize Development Kit (WDK) é uma **stack de agentes de IA** instalável que r
 Cada passo grava um arquivo em `.wize/` que a próxima persona lê. O Wizer encaminha cada demanda para o passo certo.
 
 ```mermaid
-flowchart LR
-    W(["Wizer<br/>encaminha a demanda"]) --> B["Brief<br/>Pepper Potts"]
-    B --> P["PRD<br/>Maria Hill"]
-    P --> U["UX<br/>Mantis"]
-    U --> A["Arquitetura<br/>Nick Fury, Tony Stark"]
-    A --> S["Stories<br/>Tony Stark"]
-    S --> C["Código com TDD<br/>Shuri"]
-    C --> G{{"Gate de testes<br/>Hawkeye"}}
+flowchart TB
+    subgraph plan["Análise e planejamento"]
+        direction LR
+        W(["Wizer<br/>encaminha a demanda"]) --> B["Brief<br/>Pepper Potts"] --> P["PRD<br/>Maria Hill"] --> U["UX<br/>Mantis"]
+    end
+    subgraph build["Solução e implementação"]
+        direction LR
+        A["Arquitetura<br/>Nick Fury, Tony Stark"] --> S["Stories<br/>Tony Stark"] --> C["Código com TDD<br/>Shuri"] --> G{{"Gate de testes<br/>Hawkeye"}}
+    end
+    plan --> build
 ```
 
 A Peggy Carter (docs) atua em todas as fases, e a Natasha Romanoff entra quando o perfil Security está instalado. Uma mudança pequena e bem delimitada vai direto para a Shuri pelo `/wize-quick-dev`.

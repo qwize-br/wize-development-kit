@@ -36,7 +36,7 @@ test('READMEs show the banner, the lifecycle diagram and the Orca section, with 
   for (const f of READMES) {
     const text = read(f);
     assert.match(text, heading[f], `${f}: Orca section`);
-    assert.match(text, /```mermaid\nflowchart LR\n/, `${f}: lifecycle diagram`);
+    assert.match(text, /```mermaid\nflowchart TB\n/, `${f}: lifecycle diagram`);
     assert.ok(text.includes('](integrations/orca-plugin/README.md)'), `${f}: link to the plugin README`);
     const images = [...text.matchAll(/(?:src|srcset)="(docs\/assets\/[^"]+)"/g)].map(m => m[1]);
     assert.strictEqual(images.length, 4, `${f}: banner and panel, light and dark`);

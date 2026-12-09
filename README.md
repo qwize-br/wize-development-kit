@@ -39,14 +39,16 @@ It is **file-first and zero-runtime**: the agents are Markdown skills your IDE r
 Each step writes a file under `.wize/` that the next persona reads. Wizer routes every demand to the right step.
 
 ```mermaid
-flowchart LR
-    W(["Wizer<br/>routes the demand"]) --> B["Brief<br/>Pepper Potts"]
-    B --> P["PRD<br/>Maria Hill"]
-    P --> U["UX<br/>Mantis"]
-    U --> A["Architecture<br/>Nick Fury, Tony Stark"]
-    A --> S["Stories<br/>Tony Stark"]
-    S --> C["Code with TDD<br/>Shuri"]
-    C --> G{{"Test gate<br/>Hawkeye"}}
+flowchart TB
+    subgraph plan["Analysis and planning"]
+        direction LR
+        W(["Wizer<br/>routes the demand"]) --> B["Brief<br/>Pepper Potts"] --> P["PRD<br/>Maria Hill"] --> U["UX<br/>Mantis"]
+    end
+    subgraph build["Solutioning and implementation"]
+        direction LR
+        A["Architecture<br/>Nick Fury, Tony Stark"] --> S["Stories<br/>Tony Stark"] --> C["Code with TDD<br/>Shuri"] --> G{{"Test gate<br/>Hawkeye"}}
+    end
+    plan --> build
 ```
 
 Peggy Carter (docs) works across all phases, and Natasha Romanoff joins when the Security profile is installed. A small, well-scoped change goes straight to Shuri through `/wize-quick-dev`.
