@@ -7,6 +7,16 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > **0.10.0 and earlier are in Brazilian Portuguese** and are kept verbatim as a
 > historical record (not back-translated).
 
+## [Unreleased]
+
+### Added
+
+- **Orca plugin** (`integrations/orca-plugin/`, plugin version 0.1.0): a side panel for [Orca](https://orca.dev) that installs the kit in the focused workspace. It runs `git init -b main` when the folder is not a repository, reads the installed profiles from `.wize/config/project.toml`, and opens a terminal with `npx --yes wize-dev-kit install --yes --profiles ...` or, to add profiles to an installed kit, edits the `profiles` line and runs `hydrate`. It asks for three permissions (`workspace:read`, `terminal:send`, `settings:own`) and works on local workspaces only. Install it from a clone with `orca plugin install <clone>/integrations/orca-plugin`; the repository's `vX.Y.Z` tags are kit releases, so the plugin keeps its own version. Contributed by a community user. The plugin is not in the npm package: `files` in `package.json` does not list `integrations/`, and a test checks it.
+
+### Changed
+
+- **READMEs** (en, pt-BR, es): a banner with light and dark variants, a Mermaid diagram of the lifecycle with the persona that owns each step, a third column in the profiles table with the entries each profile renders in Claude Code (76 for Core, 4 more per overlay, counted on v0.29.0), and an "Install from Orca" section with an illustrative image of the panel. The images live in `docs/assets/` and stay out of the npm package (`!docs/assets/` in `files`); the GitHub page loads them by relative path.
+
 ## [0.29.0] — 2026-11-10
 
 ### Added
