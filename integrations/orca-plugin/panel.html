@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        margin: 0;
+        padding: 12px;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+        color: var(--orca-foreground, #ddd);
+        background: var(--orca-background, transparent);
+      }
+      h1 {
+        font-size: 14px;
+        margin: 0 0 4px;
+      }
+      .muted {
+        color: var(--orca-muted-foreground, #999);
+      }
+      .ws {
+        margin: 0 0 10px;
+        word-break: break-all;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 10px;
+        margin: 0 0 12px;
+      }
+      dt {
+        color: var(--orca-muted-foreground, #999);
+      }
+      dd {
+        margin: 0;
+      }
+      fieldset {
+        border: 1px solid var(--orca-border, #555);
+        border-radius: 6px;
+        margin: 0 0 12px;
+        padding: 8px 10px;
+      }
+      legend {
+        padding: 0 4px;
+      }
+      label.opt {
+        display: block;
+        padding: 4px 0;
+        cursor: pointer;
+      }
+      label.opt small {
+        display: block;
+        margin-left: 22px;
+        color: var(--orca-muted-foreground, #999);
+      }
+      .tag {
+        margin-left: 6px;
+        padding: 1px 6px;
+        border: 1px solid var(--orca-border, #555);
+        border-radius: 999px;
+        font-size: 11px;
+        color: var(--orca-muted-foreground, #999);
+      }
+      button {
+        width: 100%;
+        padding: 7px 10px;
+        border: 1px solid var(--orca-border, #555);
+        border-radius: 6px;
+        background: var(--orca-primary, #3b82f6);
+        color: var(--orca-primary-foreground, #fff);
+        cursor: pointer;
+        font: inherit;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--orca-primary, #3b82f6);
+        outline-offset: 2px;
+      }
+      #msg {
+        margin-top: 10px;
+        min-height: 1.4em;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      #msg.err {
+        color: var(--orca-destructive, #f87171);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Wize Dev Kit</h1>
+    <p class="ws muted" id="ws">Carregando…</p>
+
+    <dl>
+      <dt>Git</dt>
+      <dd id="git">—</dd>
+      <dt>Kit</dt>
+      <dd id="kit">—</dd>
+    </dl>
+
+    <fieldset id="profiles">
+      <legend>Perfis (Core sempre incluso)</legend>
+      <label class="opt">
+        <input type="checkbox" value="web" />
+        Web Dev<span class="tag" hidden>instalado</span>
+        <small>Landing page, SEO, analytics, WCAG, Playwright/Vitest.</small>
+      </label>
+      <label class="opt">
+        <input type="checkbox" value="app" />
+        App Dev<span class="tag" hidden>instalado</span>
+        <small>Mobile, App Store review gate, HIG/Material 3, Detox/Maestro.</small>
+      </label>
+      <label class="opt">
+        <input type="checkbox" value="security" />
+        Pentest (Security)<span class="tag" hidden>instalado</span>
+        <small>AI Pentester: recon, SAST/DAST, relatório. Só em alvos autorizados.</small>
+      </label>
+    </fieldset>
+
+    <button id="go" type="button" disabled>Instalar kit</button>
+    <p class="muted" id="hint"></p>
+    <p id="msg" role="status" aria-live="polite"></p>
+
+    <script>
+      'use strict'
+      var $ = function (id) {
+        return document.getElementById(id)
+      }
+      var state = null
+      var busy = false
+
+      function setMsg(text, isError) {
+        $('msg').textContent = text || ''
+        $('msg').className = isError ? 'err' : ''
+      }
+
+      var LABELS = { web: 'Web', app: 'App', security: 'Pentest' }
+
+      function boxes() {
+        return Array.prototype.slice.call(document.querySelectorAll('#profiles input'))
+      }
+
+      // Só o que o usuário pode escolher agora: perfis já instalados ficam travados.
+      function selected() {
+        return boxes()
+          .filter(function (el) {
+            return el.checked && !el.disabled
+          })
+          .map(function (el) {
+            return el.value
+          })
+      }
+
+      function render() {
+        var s = state
+        var blocked = null // motivo pelo qual o botão fica desligado
+        var installed = (s && s.installed) || []
+        if (!s || !s.workspace) {
+          $('ws').textContent = 'Nenhum workspace em foco.'
+          $('git').textContent = '—'
+          $('kit').textContent = '—'
+          blocked = 'Selecione um workspace.'
+        } else {
+          $('ws').textContent = s.workspace.name + ' · ' + s.workspace.path
+          if (s.remote) {
+            $('git').textContent = '—'
+            $('kit').textContent = '—'
+            blocked = 'Workspace remoto (SSH/WSL) não é suportado.'
+          } else {
+            $('git').textContent =
+              s.git === 'root'
+                ? 'Ativo'
+                : s.git === 'subdir'
+                  ? 'Subpasta de outro repo (' + s.gitRoot + ')'
+                  : 'Não ativado — será criado ao instalar'
+            $('kit').textContent = s.kit
+              ? 'Instalado — Core' +
+                installed
+                  .map(function (k) {
+                    return ', ' + LABELS[k]
+                  })
+                  .join('')
+              : 'Não instalado'
+            if (s.kit && !s.profilesReadable) blocked = 'Não consegui ler os perfis do project.toml.'
+            else if (!s.kit && s.git === 'subdir') blocked = 'Abra a raiz do repositório.'
+          }
+        }
+
+        // Perfis instalados: marcados, travados e com a etiqueta "instalado".
+        boxes().forEach(function (el) {
+          var isIn = installed.indexOf(el.value) !== -1
+          el.disabled = isIn
+          if (isIn) el.checked = true
+          el.parentNode.querySelector('.tag').hidden = !isIn
+        })
+
+        var kit = Boolean(s && s.kit)
+        if (!blocked && kit && selected().length === 0) {
+          blocked = 'Marque um perfil que ainda não está instalado.'
+        }
+        $('go').textContent = kit
+          ? 'Adicionar perfis ao kit'
+          : s && s.git === 'none'
+            ? 'Ativar Git e instalar kit'
+            : 'Instalar kit'
+        $('go').disabled = busy || Boolean(blocked)
+        $('hint').textContent = blocked || ''
+      }
+
+      function refresh() {
+        return orca.plugin.request('wize.status', {}).then(
+          function (s) {
+            state = s
+            render()
+          },
+          function (e) {
+            state = null
+            render()
+            setMsg('Falha ao ler o workspace: ' + e.message, true)
+          }
+        )
+      }
+
+      $('go').addEventListener('click', function () {
+        busy = true
+        render()
+        setMsg('Instalando…')
+        orca.plugin.request('wize.install', { profiles: selected() }, { timeoutMs: 60000 }).then(
+          function (r) {
+            busy = false
+            var names = r.added
+              .map(function (k) {
+                return LABELS[k]
+              })
+              .join(', ')
+            setMsg(
+              (r.gitInitialized ? 'Git ativado. ' : '') +
+                (names ? 'Perfis: ' + names + '. ' : '') +
+                'Aberto no terminal "Wize Kit" (abra a aba para acompanhar).\n' +
+                r.command
+            )
+            return refresh()
+          },
+          function (e) {
+            busy = false
+            render()
+            setMsg(e.message, true)
+          }
+        )
+      })
+
+      $('profiles').addEventListener('change', render)
+      orca.on('workspace.changed', refresh)
+      refresh()
+    </script>
+  </body>
+</html>
