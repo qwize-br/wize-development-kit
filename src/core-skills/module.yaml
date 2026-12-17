@@ -43,4 +43,9 @@ skills:
   - code: wize-debt
     name: "Debt Ledger"
     description: "Harvests every deliberate `wize-debt:` shortcut (ceiling + upgrade path) into one ledger so deferrals don't rot into \"never\"."
-
+  - code: wize-palito
+    name: "Palito"
+    description: "Didactic explanation as a hand-drawn stick-figure page (single offline HTML; optional mp4): concept, flow, step by step, comparison, status panel, or whatever the user wants drawn."
+  - code: wize-whiteboard
+    name: "Whiteboard"
+    description: "Joins several stick-figure explanations into one navigable whiteboard (strips, side list, pan, zoom, arrows, see-all), plus an optional entry page; reuses the wize-palito engine."

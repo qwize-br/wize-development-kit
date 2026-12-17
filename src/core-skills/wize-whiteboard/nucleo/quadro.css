@@ -1,0 +1,69 @@
+/* quadro.css · layout do quadro branco navegável. Só estrutura: cores, fontes, canto e grão vêm das variáveis --marca-*
+   (tema padrão VCS em wize-palito/nucleo/tema.css; outra marca entra por cima, veja references/tema.md).
+   As cores de estado do desenho (--tr-ok, --tr-wip, --tr-you) NÃO fazem parte do tema: verde é pronto,
+   laranja é em obra, vermelho é o que depende do leitor. */
+:root { --wb-lateral-w: 284px }
+html, body { height: 100%; overflow: hidden }
+body { padding: 0; background: var(--marca-fundo); color: var(--marca-tinta); font-family: var(--marca-fonte-texto); font-size: 15px; line-height: 1.5 }
+
+#stage { position: fixed; inset: 0 0 0 var(--wb-lateral-w); overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  background-color: var(--marca-fundo); background-image: linear-gradient(var(--marca-grade) 1px, transparent 1px), linear-gradient(90deg, var(--marca-grade) 1px, transparent 1px); background-size: 48px 48px }
+#stage.drag { cursor: grabbing }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 80px; width: max-content }
+.row { margin-bottom: 130px }
+.rt { display: inline-flex; align-items: baseline; gap: 26px; background: var(--marca-superficie); color: var(--marca-superficie-texto); padding: 18px 36px 20px; margin-bottom: 36px; border-radius: var(--marca-canto) }
+.rt.cor { box-shadow: inset 0 -10px 0 var(--faixa) }
+.rt u { text-decoration: none; font-family: var(--marca-fonte-mono); font-size: 26px; letter-spacing: .08em; color: var(--marca-superficie-suave) }
+.rt b { font-family: var(--marca-fonte-titulo); font-size: 78px; font-weight: 400; line-height: 1; letter-spacing: -.01em }
+.rt span { font-family: var(--marca-fonte-titulo); font-style: italic; font-size: 42px; color: var(--marca-superficie-suave) }
+.frames { display: flex; gap: 70px; align-items: flex-start }
+.frame { width: 1240px; flex: none; background: var(--marca-cartao); border: 1.5px solid var(--marca-linha); border-radius: var(--marca-canto); overflow: hidden }
+.frame.on { outline: 4px solid var(--marca-tinta); outline-offset: 8px }
+.ft { font-family: var(--marca-fonte-titulo); font-size: 40px; line-height: 1.1; padding: 16px 28px 14px; border-bottom: 1.5px solid var(--marca-linha); display: flex; align-items: center; gap: 18px }
+.ft em { font-style: normal; font-family: var(--marca-fonte-mono); font-size: 17px; letter-spacing: .08em; color: var(--marca-fundo); background: var(--marca-tinta); padding: 5px 10px; flex: none; border-radius: calc(var(--marca-canto) / 2) }
+.ft button { margin-left: auto; font-family: var(--marca-fonte-mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--marca-suave); border-radius: 999px; background: transparent; color: var(--marca-tinta); padding: 6px 14px; cursor: pointer }
+.ft button:hover { background: var(--marca-tinta); color: var(--marca-fundo) }
+.fb { padding: 20px 40px 28px }
+.fb .read { font-size: 19px; max-width: none; margin: 0 0 10px; color: var(--marca-suave) }
+.fb .read b { color: var(--marca-tinta); font-weight: 600 }
+.fb .sk { display: block; width: 100%; height: auto; margin: 6px 0 0 }
+.fb .nota { font-size: 15px; color: var(--marca-suave); margin: 10px 0 0 }
+.fb .livre { font-size: 17px }
+.fb .livre ul, .fb .livre ol { margin: 4px 0 8px; padding-left: 22px }
+
+/* lista lateral */
+#nav { position: fixed; left: 0; top: 0; bottom: 0; width: var(--wb-lateral-w); background: var(--marca-lateral); color: var(--marca-lateral-texto); overflow: auto; padding: 22px 16px 40px; z-index: 5 }
+#nav .marca { font-family: var(--marca-fonte-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--marca-lateral-suave); margin-bottom: 10px }
+#nav h1 { font-weight: 400; font-family: var(--marca-fonte-titulo); font-size: 38px; line-height: 1; text-align: left; margin: 0 0 6px; text-transform: none; letter-spacing: -.01em; color: var(--marca-lateral-texto) }
+#nav p { margin: 0 0 6px; font-size: 12.5px; opacity: .75 }
+#nav .nt { font-family: var(--marca-fonte-mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; margin: 24px 0 6px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--marca-lateral-texto) 22%, transparent); line-height: 1.5; color: var(--marca-lateral-suave) }
+#nav .nt i { display: none; width: 28px; height: 5px; background: var(--faixa); margin-bottom: 4px }
+#nav .nt.cor i { display: block }
+#nav .nt small { display: block; font-family: var(--marca-fonte-titulo); font-style: italic; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--marca-lateral-texto) }
+#nav a { display: flex; gap: 10px; padding: 6px 8px; color: inherit; opacity: .75; text-decoration: none; font-size: 13.5px; line-height: 1.3; border-radius: calc(var(--marca-canto) / 2) }
+#nav a em { font-style: normal; font-family: var(--marca-fonte-mono); font-size: 11px; width: 18px; flex: none; text-align: right; padding-top: 2px; opacity: .7 }
+#nav a:hover { opacity: 1 }
+#nav a.on { background: var(--marca-fundo); color: var(--marca-tinta); opacity: 1 }
+
+/* controles */
+#ctl { position: fixed; right: 18px; bottom: 18px; z-index: 6; display: flex; gap: 6px; align-items: center }
+#ctl button, #lista { font-family: var(--marca-fonte-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border: 0; background: var(--marca-tinta); color: var(--marca-fundo); border-radius: 999px; padding: 9px 16px; cursor: pointer }
+#ctl button:hover, #lista:hover { opacity: .85 }
+#pos { font-family: var(--marca-fonte-mono); font-size: 12px; letter-spacing: .08em; color: var(--marca-suave); background: color-mix(in srgb, var(--marca-fundo) 85%, transparent); padding: 6px 10px; border-radius: 999px; min-width: 64px; text-align: center }
+#dica { position: fixed; left: calc(var(--wb-lateral-w) + 16px); top: 12px; z-index: 6; font-family: var(--marca-fonte-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--marca-suave); background: color-mix(in srgb, var(--marca-fundo) 85%, transparent); padding: 5px 10px; border-radius: 999px }
+#cores { position: fixed; left: calc(var(--wb-lateral-w) + 16px); bottom: 18px; z-index: 6; display: flex; gap: 16px; font-family: var(--marca-fonte-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--marca-suave); background: color-mix(in srgb, var(--marca-fundo) 85%, transparent); padding: 7px 12px; border-radius: 999px }
+#cores b { font-weight: 500 }
+#cores .k-ok { color: var(--tr-ok) } #cores .k-wip { color: var(--tr-wip) } #cores .k-you { color: var(--tr-you) }
+#lista { display: none; position: fixed; left: 12px; top: 12px; z-index: 7 }
+
+/* tela estreita: a lista vira gaveta */
+@media (max-width: 760px) {
+  :root { --wb-lateral-w: 0px }
+  #nav { width: min(84vw, 320px); transform: translateX(-100%); transition: transform .25s ease }
+  body.lista-aberta #nav { transform: none }
+  #lista { display: block }
+  #dica, #cores { display: none }
+  #ctl { right: 10px; bottom: 10px }
+  #ctl button { padding: 9px 12px }
+}
+@media print { #nav, #ctl, #dica, #cores, #lista { display: none } }

@@ -57,7 +57,7 @@ Peggy Carter (docs) works across all phases, and Natasha Romanoff joins when the
 
 | Profile | What it adds | Entries in Claude Code |
 |---|---|---|
-| **Wize Dev Core** | Full lifecycle (analysis → plan → solution → implementation) + Test Architect + Whiteport UX + Agent Builder. Always installed. | 76: 10 personas, the `/wize` alias, 65 workflows and skills |
+| **Wize Dev Core** | Full lifecycle (analysis → plan → solution → implementation) + Test Architect + Whiteport UX + Agent Builder. Always installed. | 78: 10 personas, the `/wize` alias, 67 workflows and skills |
 | **Wize Web Dev** *(overlay)* | Web scaffolds, landing-page spec (conversion goal, message, gate criteria), SEO, analytics, WCAG playbook for Mantis, Playwright/Vitest for Hawkeye. | +4: `wize-web-scaffold`, `wize-web-landing-page`, `wize-web-seo-audit`, `wize-web-deploy` |
 | **Wize App Development** *(overlay)* | Mobile scaffolds, store listing, App Store review gate (rejection-risk audit at publication), platform guidelines (HIG / Material 3), Detox/Maestro for Hawkeye. | +4: `wize-app-scaffold`, `wize-app-store-listing`, `wize-app-store-review`, `wize-app-release-channels` |
 | **Wize Security** *(overlay)* | **AI Pentester.** File-first pentest pipeline (recon → enumerate → SAST → DAST → report) driven by **Natasha Romanoff**, the `red-teamer` persona, with a scope gate, OWASP/CVSS classification, and a stakeholder report. | +4: `wize-sec-scope`, `wize-sec-recon`, `wize-sec-enumerate`, `wize-sec-pentest` |
@@ -234,6 +234,12 @@ Cross-cutting:
     /wize-debt                  Harvest every deliberate `wize-debt:` shortcut
                                 (ceiling + upgrade path) into one ledger, so a
                                 deferral can't quietly become permanent.
+    /wize-palito                Didactic explanation as a hand-drawn stick-figure page
+                                (single offline HTML, optional mp4): concept, flow,
+                                step by step, comparison, status panel.
+    /wize-whiteboard            Several stick-figure explanations in one navigable
+                                whiteboard (strips, side list, pan, zoom, arrows), plus
+                                an optional entry page; reuses the wize-palito engine.
     /wize-pr-audit              Trust audit of a PR you did not write: untrusted-input
                                 threat model, claim ledger, hostile-change gate before
                                 executing, supply-chain/CI checks. Reports; never merges.
@@ -367,6 +373,7 @@ npx wize-dev-kit version-check [--json] [--exit-code]  # pin, hydration and regi
 - [awesome-copilot's apple-appstore-reviewer](https://github.com/github/awesome-copilot/blob/main/skills/apple-appstore-reviewer/SKILL.md) — reviewer-mindset audit for App Store submission; the inspiration for `wize-app-store-review` (the app-overlay publication gate).
 - [Ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert — deletion-first review (`/wize-subtract`), the `wize-debt:` shortcut marker and its ledger, and the measured "less code" framing behind the retrospective's code accounting. The kit's reuse ladder shares its rungs.
 - [akitaonrails's my-skills — pr-audit](https://github.com/akitaonrails/my-skills/tree/master/pr-audit) by Fabio Akita — untrusted-input PR threat model, claim ledger, and hostile-change gate before execution; the reference behind `wize-pr-audit`.
+- Fonts bundled with `/wize-palito` and `/wize-whiteboard`, all under the [SIL Open Font License 1.1](https://openfontlicense.org) (license texts ship next to the files in `src/core-skills/wize-palito/assets/`): [Patrick Hand](https://github.com/googlefonts/patrickhand) by Patrick Wagesreiter (drawing lettering), [Instrument Serif](https://github.com/Instrument/instrument-serif) (titles), [Geist](https://github.com/vercel/geist-font) by Vercel (text) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (labels).
 
 Wize Development Kit is an **independent adaptation** — not affiliated with or endorsed by BMAD or WDS authors. Marvel persona names are used as creative references under nominative fair use.
 

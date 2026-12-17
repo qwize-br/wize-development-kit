@@ -57,7 +57,7 @@ A Peggy Carter (docs) atua em todas as fases, e a Natasha Romanoff entra quando 
 
 | Perfil | O que adiciona | Entradas no Claude Code |
 |---|---|---|
-| **Wize Dev Core** | Ciclo completo (análise → plano → solução → implementação) + Test Architect + UX Whiteport + Agent Builder. Sempre instalado. | 76: 10 personas, o alias `/wize`, 65 workflows e skills |
+| **Wize Dev Core** | Ciclo completo (análise → plano → solução → implementação) + Test Architect + UX Whiteport + Agent Builder. Sempre instalado. | 78: 10 personas, o alias `/wize`, 67 workflows e skills |
 | **Wize Web Dev** *(overlay)* | Scaffolds web, spec de landing page (objetivo de conversão, mensagem, critérios de gate), SEO, analytics, playbook WCAG para o Mantis, Playwright/Vitest para o Hawkeye. | +4: `wize-web-scaffold`, `wize-web-landing-page`, `wize-web-seo-audit`, `wize-web-deploy` |
 | **Wize App Development** *(overlay)* | Scaffolds mobile, listagem em loja, gate de revisão da App Store (auditoria de rejeição no momento da publicação), diretrizes de plataforma (HIG / Material 3), Detox/Maestro para o Hawkeye. | +4: `wize-app-scaffold`, `wize-app-store-listing`, `wize-app-store-review`, `wize-app-release-channels` |
 | **Wize Security** *(overlay)* | **Pentester de IA.** Pipeline de pentest file-first (recon → enumerate → SAST → DAST → report) conduzido por **Natasha Romanoff**, a persona `red-teamer`, com gate de escopo, classificação OWASP/CVSS e relatório executivo. | +4: `wize-sec-scope`, `wize-sec-recon`, `wize-sec-enumerate`, `wize-sec-pentest` |
@@ -237,6 +237,12 @@ Transversais:
     /wize-debt                  Colhe todo atalho deliberado marcado com `wize-debt:`
                                 (teto + caminho de upgrade) num ledger único, para que
                                 "depois" não vire "nunca".
+    /wize-palito                Explicação didática em desenho de linha com boneco palito
+                                (HTML único offline, mp4 opcional): conceito, fluxo,
+                                passo a passo, comparação, painel de estado.
+    /wize-whiteboard            Várias explicações em palitinho num quadro branco
+                                navegável (faixas, lista lateral, zoom, setas) e página
+                                de entrada opcional; reusa o motor da wize-palito.
     /wize-pr-audit              Auditoria de confiança de PR que não é seu: modelo de
                                 ameaça de entrada não-confiável, ledger de claims,
                                 gate de mudança hostil antes de executar, supply-chain/CI.
@@ -370,6 +376,7 @@ npx wize-dev-kit version-check [--json] [--exit-code]  # pin, hidratação e reg
 - [ELI5](https://github.com/dreambigou/eli5) por Andrew Ou — explicações calibradas ao ouvinte; inspiração do `/wize-eli5`.
 - [Ponytail](https://github.com/DietrichGebert/ponytail) por Dietrich Gebert — revisão orientada a deleção (`/wize-subtract`), o marcador de atalho `wize-debt:` com seu ledger, e o enquadramento medido de "menos código" por trás da contabilidade de código da retrospectiva. A reuse ladder do kit compartilha os mesmos degraus.
 - [my-skills — pr-audit](https://github.com/akitaonrails/my-skills/tree/master/pr-audit) por Fabio Akita — modelo de ameaça de entrada não-confiável para PR, ledger de claims e gate de mudança hostil antes da execução; a referência por trás do `wize-pr-audit`.
+- Fontes que acompanham `/wize-palito` e `/wize-whiteboard`, todas sob a [SIL Open Font License 1.1](https://openfontlicense.org) (os textos das licenças ficam junto dos arquivos em `src/core-skills/wize-palito/assets/`): [Patrick Hand](https://github.com/googlefonts/patrickhand), de Patrick Wagesreiter (letra dos desenhos), [Instrument Serif](https://github.com/Instrument/instrument-serif) (títulos), [Geist](https://github.com/vercel/geist-font), da Vercel (texto) e [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (rótulos).
 
 O Wize Development Kit é uma **adaptação independente** — não afiliada nem endossada pelos autores do BMAD ou do WDS. Os nomes de personas Marvel são referências criativas sob uso nominativo justo.
 

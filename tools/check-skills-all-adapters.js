@@ -18,6 +18,8 @@ const SKILLS = {
   'wize-subtract': { dir: 'wize-subtract', marker: 'Subtraction Hunter' },
   'wize-debt':     { dir: 'wize-debt',     marker: 'wize-debt:' },
   'wize-eli5':     { dir: 'wize-eli5',     marker: 'Explain Like I Am 5' },
+  'wize-palito':   { dir: 'wize-palito',   marker: 'Palito — explicação didática' },
+  'wize-whiteboard': { dir: 'wize-whiteboard', marker: 'quadro branco de explicações' },
 };
 
 // Onde cada harness deposita uma skill `wize-{code}`.
