@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explicações desenhadas · demonstração</title>
+<link rel="stylesheet" href="../nucleo/pagina.css">
+<link rel="stylesheet" href="../nucleo/tema.css">
+<script src="../nucleo/traco.js"></script>
+<script src="../nucleo/moldes.js"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>Explicações desenhadas</h1>
+<svg class="rule" id="rule" aria-hidden="true"></svg>
+<p class="sub">Três exemplos genéricos. Cada desenho se faz quando aparece na tela; o botão refaz.</p>
+
+<h2>1. Painel de estado</h2>
+<p class="read"><b>Leia o carimbo embaixo de cada caixa.</b> Um lançamento de curso, parte por parte, e em que etapa cada parte está.</p>
+<p class="leg"><span><b class="k-ok">Verde</b>: pronto</span><span><b class="k-wip">Laranja</b>: em obra</span><span><b class="k-you">Vermelho</b>: parado esperando você</span><span>Tracejado: ainda não começou</span></p>
+<div class="tools"><button class="chip" data-replay="painel">redesenhar</button></div>
+<svg class="sk" id="painel-a" role="img" aria-label="Trilho do lançamento com o estado de cada parte"></svg>
+<svg class="sk" id="painel-b" role="img" aria-label="Matriz de etapas por parte"></svg>
+
+<h2>2. Fluxo com boneco palito</h2>
+<p class="read"><b>Siga a pessoa da esquerda para a direita.</b> Do anúncio à compra, cada parada é uma tela; o círculo vermelho marca onde mais gente desiste.</p>
+<div class="tools"><button class="chip" data-replay="fluxo">redesenhar</button></div>
+<svg class="sk" id="fluxo" role="img" aria-label="Caminho de uma pessoa do anúncio até a compra"></svg>
+
+<h2>3. Explicação passo a passo</h2>
+<p class="read"><b>Quatro passos, um desenho por passo.</b> Como funciona um teste A/B, do jeito que se explica num quadro branco.</p>
+<div class="tools"><button class="chip" data-replay="passos">redesenhar</button></div>
+<svg class="sk" id="passos" role="img" aria-label="Os quatro passos de um teste A/B"></svg>
+</div>
+
+<script>
+(function () {
+  var T = Traco, M = Traco.moldes;
+  var q = new URLSearchParams(location.search);
+  var players = {};
+  function show(name, boards) {
+    var at = q.get('t');
+    if (at != null) { boards.forEach(function (b) { b.seek(+at); }); return; }
+    var ps = boards.map(function (b) { return T.play(b, { onView: true, static: q.has('estatico') }); });
+    players[name] = { replay: function () { ps.forEach(function (p) { p && p.replay(); }); } };
+  }
+
+  T.ready().then(function () {
+    // régua sob o título
+    var r = new T.Board(520, 14); r.line(6, 7, 514, 7); r.mount(document.getElementById('rule')); show('rule', [r]);
+
+    // ---------- 1. painel de estado ----------
+    var a = new T.Board(1160, 250);
+    M.trilho(a, 14, 24, 1132, [
+      { titulo: 'ROTEIRO\nDAS AULAS', estado: 'ok', nota: '12 de 12 aulas' },
+      { titulo: 'GRAVAÇÃO', estado: 'wip', nota: 'faltam 3 aulas' },
+      { titulo: 'PÁGINA\nDE VENDAS', estado: 'ok', nota: 'no ar, sem preço' },
+      { titulo: 'CHECKOUT', estado: 'you', nota: 'escolher como cobrar' },
+      { titulo: 'E-MAILS DE\nBOAS-VINDAS', estado: 'wip', carimbo: 'EM REVISÃO', nota: '5 e-mails escritos' },
+      { titulo: 'ANÚNCIOS', estado: 'off', nota: 'depois do checkout' }
+    ]);
+    a.mount(document.getElementById('painel-a'));
+
+    var b = new T.Board(1160, 350);
+    M.matriz(b, 14, 10, 1132, [['DECIDIDO', ''], 'FEITO', 'REVISADO', ['SUA', 'APROVAÇÃO'], 'NO AR'], [
+      { titulo: 'PÁGINA DE VENDAS', nota: 'texto e preço', celulas: ['ok', 'ok', 'ok', 'you', '-'] },
+      { titulo: 'GRAVAÇÃO', nota: '9 de 12 aulas', celulas: ['ok', 'faltam 3', '-', '-', '-'] },
+      { titulo: 'E-MAILS DE BOAS-VINDAS', nota: 'sequência de 5', celulas: ['ok', 'ok', 'conferindo', '-', '-'] },
+      { titulo: 'CHECKOUT', nota: 'forma de cobrança', celulas: ['you', '-', '-', '-', '-'] }
+    ], { lw: 400 });
+    b.mount(document.getElementById('painel-b'));
+    show('painel', [a, b]);
+
+    // ---------- 2. fluxo com boneco palito ----------
+    var f = new T.Board(1160, 480), G = 440, xs = [250, 450, 650, 850, 1050], arr = [];
+    f.line(30, G + 2, 1130, G + 2, { sw: 2, color: 'muted' });
+    var heroAt = f.cursor;
+    f.wait(0.9);
+    f.think(14, 150, 150, 84, 'VALE A\nPENA?', { size: 17, to: [86, 300] });
+    var tops = ['1. VÊ O ANÚNCIO', '2. ABRE A PÁGINA', '3. DEIXA O E-MAIL', '4. RECEBE E-MAILS', '5. COMPRA'];
+    var notes = ['no celular', 'lê a oferta', 'nome e e-mail', '3 e-mails em 7 dias', 'pagou'];
+    var draws = [
+      function (cx) { f.phone(cx - 36, 92, 72, 128); f.box(cx - 24, 120, 48, 50, { r: 4, label: 'OFERTA', size: 12, sw: 2 }); },
+      function (cx) { f.browser(cx - 70, 92, 140, 128); f.button(cx - 46, 176, 92, 28, 'QUERO', { size: 14 }); },
+      function (cx) { f.box(cx - 70, 92, 140, 128); f.input(cx - 56, 106, 112, 24, 'NOME'); f.input(cx - 56, 138, 112, 24, 'E-MAIL'); f.button(cx - 40, 176, 80, 30, 'ENVIAR', { size: 14 }); },
+      function (cx) { f.envelope(cx - 56, 98, 78, 50); f.envelope(cx - 38, 132, 78, 50); f.envelope(cx - 20, 166, 78, 50); },
+      function (cx) { f.cart(cx - 46, 120, 1.5); f.burst(cx + 44, 104, 28, { size: 26 }); }
+    ];
+    var starts = [], ringAt = 0;
+    xs.forEach(function (cx, i) {
+      starts.push(f.cursor);
+      f.text(cx, 62, tops[i], { size: 19 });
+      draws[i](cx);
+      f.text(cx, 256, notes[i], { size: 15, color: 'muted' });
+      if (i === 2) { ringAt = f.cursor; f.ring(cx, 156, 102, 80, { color: 'you' }); f.text(cx, 26, 'a maioria desiste aqui', { size: 18, color: 'you' }); f.wait(0.6); }
+      if (i < xs.length - 1) f.arrow(cx + 78, 156, xs[i + 1] - 78, 156);
+    });
+    // a pessoa anda até cada parada enquanto ela é desenhada
+    var moves = [[0, 86, G]];
+    xs.forEach(function (cx, i) { moves.push([starts[i] - 0.1, i ? xs[i - 1] - 60 : 86, G], [starts[i] + 1.1, cx - 60, G]); });
+    f.stick(86, G, { at: heroAt, s: 1.35, moves: moves,
+      poses: [[0, 'em_pe'], [ringAt, 'duvida'], [starts[3] - 0.1, 'anda'], [starts[4] + 1.1, 'comemora']],
+      faces: [[0, 'pensativo'], [starts[0], 'feliz'], [ringAt, 'pensativo'], [starts[3], 'feliz']] });
+    f.mount(document.getElementById('fluxo'));
+    show('fluxo', [f]);
+
+    // ---------- 3. passo a passo ----------
+    var p = new T.Board(1160, 430);
+    p.stick(70, 380, { s: 1.3, poses: [[0, 'acena'], [2.2, 'aponta']], faces: [[0, 'feliz']], talk: [[0.6, 2.0]] });
+    p.say(8, 96, 136, 76, 'UMA MUDANÇA\nPOR VEZ!', { size: 17, to: [64, 214] });
+    M.passoAPasso(p, 170, 40, 980, [
+      { titulo: 'DIVIDA AS VISITAS', texto: 'metade vê A, metade vê B', desenho: function (b, cx, cy) {
+        b.person(cx - 36, cy + 6); b.arrow(cx - 16, cy, cx + 18, cy - 24); b.arrow(cx - 16, cy + 8, cx + 18, cy + 30);
+        b.circle(cx + 34, cy - 30, 15, { label: 'A', size: 18 }); b.circle(cx + 34, cy + 36, 15, { label: 'B', size: 18 }); } },
+      { titulo: 'MOSTRE DUAS VERSÕES', texto: 'mude uma coisa só', desenho: function (b, cx, cy) {
+        b.browser(cx - 78, cy - 34, 70, 70, { lines: false, label: 'A', size: 24 }); b.browser(cx + 8, cy - 34, 70, 70, { lines: false, label: 'B', size: 24, color: 'ok' }); } },
+      { titulo: 'MEÇA UM NÚMERO SÓ', texto: 'ex.: quantos compram', desenho: function (b, cx, cy) {
+        b.bars(cx - 54, cy - 46, 108, 90, [42, 64], { labels: ['A', 'B'], lsize: 17, colors: ['muted', 'ok'], values: ['3%', '5%'], vsize: 16 }); } },
+      { titulo: 'FIQUE COM A MELHOR', texto: 'e teste a próxima ideia', desenho: function (b, cx, cy) {
+        b.star(cx, cy - 18, 26, { color: 'ok' }); b.stamp(cx, cy + 34, 'B VENCEU', { color: 'ok', size: 18 }); } }
+    ], { icone: 110 });
+    p.mount(document.getElementById('passos'));
+    show('passos', [p]);
+
+    document.querySelectorAll('[data-replay]').forEach(function (btn) {
+      btn.addEventListener('click', function () { var pl = players[btn.getAttribute('data-replay')]; if (pl) pl.replay(); });
+    });
+    window.__boards = { rule: r, a: a, b: b, f: f, p: p };
+  });
+})();
+</script>
+</body>
+</html>

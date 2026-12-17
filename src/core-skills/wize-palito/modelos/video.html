@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TÍTULO · vídeo desenhado</title>
+<!-- Abre em ?w=1080&h=1920 (vertical) ou ?w=1920&h=1080 (horizontal); ?t=3.5 mostra um instante.
+     Render: node scripts/render.mjs video.html --w 1080 --h 1920 --out saida.mp4 [--audio voz.mp3]
+     Contrato com o render: window.__ready, __duration, __seek(t), __intervals. -->
+<link rel="stylesheet" href="../nucleo/video.css">
+<script src="../nucleo/traco.js"></script>
+<script src="../nucleo/moldes.js"></script>
+</head>
+<body>
+<svg id="cena"></svg>
+<div id="leg" class="leg-video"></div>
+<script>
+(function () {
+  var T = Traco, M = Traco.moldes, q = new URLSearchParams(location.search);
+  var W = +(q.get('w') || 1080), H = +(q.get('h') || 1920), V = H > W;
+  document.documentElement.style.setProperty('--w', W + 'px');
+  document.documentElement.style.setProperty('--h', H + 'px');
+  document.body.classList.add(V ? 'vertical' : 'horizontal');
+
+  window.__ready = T.ready().then(function () {
+    var GAP = 400, N = 2, X = function (k) { return k * (W + GAP); };
+    var b = new T.Board(N * W + (N - 1) * GAP, H, { view: { w: W, h: H }, boil: 8, speed: 1.15, textSpeed: 30, stroke: V ? 6 : 5.5, wobble: 6.5 });
+    var cues = [];
+    // quadro k: a câmera chega em t0; o desenho cabe entre t0 + 0,8 s e t1; a fala entra junto.
+    // Com narração: t0 e t1 vêm dos tempos das palavras (ex.: words.json).
+    function quadro(k, t0, t1, fala, desenha) {
+      b.cam(t0, { x: X(k), y: 0, w: W, h: H }, k ? 0.8 : 0);
+      b.within(t0 + (k ? 0.8 : 0.25), t1, function () { desenha(X(k)); });
+      cues.push({ t: t0 + (k ? 0.5 : 0.2), text: fala });
+    }
+
+    quadro(0, 0, 3.5, 'Uma frase curta por quadro.', function (x) {
+      b.title(x + W / 2, V ? 330 : 190, 'O TÍTULO', { size: V ? 118 : 104 });
+      b.stick(x + W / 2, V ? 1420 : 900, { s: V ? 4.2 : 3.3, poses: [[0, 'acena']], faces: [[0, 'feliz']] });
+    });
+    quadro(1, 4.3, 8.0, 'A segunda ideia, com um desenho só.', function (x) {
+      b.box(x + W / 2 - 250, V ? 600 : 300, 500, 260, { label: 'UMA IDEIA', size: V ? 64 : 56 });
+      b.ring(x + W / 2, V ? 730 : 430, 300, 170, { color: 'you', sw: 5 });
+    });
+
+    var dur = 9.5;
+    cues.forEach(function (c, i) { c.d = (i + 1 < cues.length ? cues[i + 1].t : dur) - c.t; });
+    b.mount(document.getElementById('cena'));
+    var cap = new T.Captions(document.getElementById('leg'), cues);
+    window.__duration = dur;
+    window.__intervals = b.drawIntervals();
+    window.__seek = function (t) {
+      b.seek(t); cap.seek(t);
+      return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+    };
+    window.__seek(+(q.get('t') || 0));
+    return dur;
+  });
+})();
+</script>
+</body>
+</html>

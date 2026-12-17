@@ -1,0 +1,31 @@
+/* tema.css · tema padrão do kit (VCS): cores, fontes, canto reto, fio fino e grão leve.
+   Uma variável por decisão visual, todas com prefixo --marca-. Para usar outra marca, sobrescreva as
+   variáveis depois deste arquivo (veja wize-whiteboard/references/tema.md). As cores de estado do desenho
+   (--tr-ok, --tr-wip, --tr-you) não fazem parte da marca: verde é pronto, laranja é em obra, vermelho é o que depende do leitor. */
+@font-face { font-family: "Instrument Serif"; src: url("../assets/fontes/InstrumentSerif-Regular.ttf") format("truetype"); font-display: block }
+@font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../assets/fontes/InstrumentSerif-Italic.ttf") format("truetype"); font-display: block }
+@font-face { font-family: "Geist"; src: url("../assets/fontes/Geist-Variable.ttf") format("truetype"); font-weight: 100 900; font-display: block }
+@font-face { font-family: "JetBrains Mono"; src: url("../assets/fontes/JetBrainsMono-Medium.ttf") format("truetype"); font-display: block }
+:root {
+  /* superfícies e texto */
+  --marca-fundo: #f4f5f0; --marca-cartao: #fafbf7; --marca-elevado: #eaebe4;
+  --marca-tinta: #10110e; --marca-tinta-2: #3d3d3a; --marca-suave: #696964;
+  --marca-grade: #dcddd6; --marca-linha: #bfc0b9;
+  /* lateral do quadro e blocos escuros */
+  --marca-lateral: #10110e; --marca-lateral-texto: #f4f5f0; --marca-lateral-suave: #a9b8a6;
+  /* superfície de destaque: título de faixa e cartão de abertura */
+  --marca-superficie: #1b2a21; --marca-superficie-texto: #f4f5f0; --marca-superficie-suave: #a9b8a6;
+  /* tipografia */
+  --marca-fonte-titulo: "Instrument Serif", Georgia, serif;
+  --marca-fonte-texto: "Geist", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --marca-fonte-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* forma e textura */
+  --marca-canto: 0px; --marca-grao: 0.045;
+  /* o desenho herda da marca; a letra de dentro dele continua sendo a Patrick Hand */
+  --tr-ink: var(--marca-tinta); --tr-paper: var(--marca-cartao); --tr-muted: var(--marca-suave); --tr-sans: var(--marca-fonte-texto);
+}
+body { background: var(--marca-fundo); color: var(--marca-tinta); font-family: var(--marca-fonte-texto) }
+.read b { font-weight: 600; letter-spacing: -.02em }
+/* grão leve por cima de tudo */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: var(--marca-grao);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>") }
