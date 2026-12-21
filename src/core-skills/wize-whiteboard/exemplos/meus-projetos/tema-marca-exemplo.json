@@ -1,0 +1,12 @@
+{
+  "cores": {
+    "fundo": "#f6f1e7", "cartao": "#fffdf8", "elevado": "#ece5d6",
+    "tinta": "#14233b", "tinta-2": "#3a4760", "suave": "#5f6b80",
+    "grade": "#e3dccb", "linha": "#c9c0a8",
+    "lateral": "#14233b", "lateral-texto": "#f6f1e7", "lateral-suave": "#e0b84a",
+    "superficie": "#a8321f", "superficie-texto": "#fff7ee", "superficie-suave": "#f3c9a6"
+  },
+  "fontes": { "titulo": "Georgia, 'Times New Roman', serif", "texto": "system-ui, sans-serif" },
+  "canto": 10,
+  "grao": 0
+}
