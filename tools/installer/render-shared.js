@@ -271,6 +271,7 @@ function collectAssets(kitRoot, { profiles = ['core'] } = {}) {
       overlay: fm.overlay || null,
       owner: fm.owner || null,
       subtask: fm.subtask === 'true',
+      surface: fm.surface || null,
       srcDir: path.dirname(wfPath)
     });
   }
@@ -292,6 +293,7 @@ function collectAssets(kitRoot, { profiles = ['core'] } = {}) {
       overlay: fm.overlay || null,
       owner: fm.owner || null,
       subtask: fm.subtask === 'true',
+      surface: fm.surface || null,
       srcDir: path.dirname(skPath)
     });
   }
@@ -303,7 +305,9 @@ function collectAssets(kitRoot, { profiles = ['core'] } = {}) {
 // Each asset becomes <targetDir>/<code>/SKILL.md with YAML frontmatter (name, description).
 // `opts.kinds` (optional) restricts the emitter to some asset kinds — GitHub
 // Copilot uses it to send workflows/skills to .github/skills/ while its personas
-// go out as .agent.md custom agents instead.
+// go out as .agent.md custom agents instead. `opts.dirOf(asset)` picks the folder
+// (default: the skill code) and `opts.noteOf(asset)` adds a note under the
+// heading; the portable tree and the bot exports use both.
 function renderAnthropicSkills(kitRoot, targetDir, opts = {}) {
   const kinds = opts.kinds ? new Set(opts.kinds) : null;
   const assets = collectAssets(kitRoot, opts).filter(a => !kinds || kinds.has(a.kind));
@@ -317,6 +321,8 @@ function renderAnthropicSkills(kitRoot, targetDir, opts = {}) {
         : a.description
     );
     const heading = a.kind === 'agent' ? `# ${a.name} — ${a.title}` : `# ${a.name}`;
+    const note = opts.noteOf ? opts.noteOf(a) : '';
+    const dirName = opts.dirOf ? opts.dirOf(a) : a.code;
     const content = [
       '---',
       `name: ${a.code}`,
@@ -325,21 +331,22 @@ function renderAnthropicSkills(kitRoot, targetDir, opts = {}) {
       '',
       heading,
       '',
+      ...(note ? [note, ''] : []),
       a.body.trim(),
       ''
     ].join('\n');
 
     if (opts.dryRun) {
-      written.push(`[dry-run] ${a.code}/SKILL.md`);
+      written.push(`[dry-run] ${dirName}/SKILL.md`);
     } else {
-      const skillDir = path.join(targetDir, a.code);
+      const skillDir = path.join(targetDir, dirName);
       ensureDir(skillDir);
       writeFileIfChanged(path.join(skillDir, 'SKILL.md'), content);
-      written.push(`${a.code}/SKILL.md`);
+      written.push(`${dirName}/SKILL.md`);
       // Copy companion files (steps/, templates/, data/, *.csv, customize.toml,
       // *-template.md, research.template.md, etc.) so micro-file workflows can
       // resolve relative paths from inside the SKILL body.
-      copyCompanionFiles(a.srcDir, skillDir, written, a.code);
+      copyCompanionFiles(a.srcDir, skillDir, written, dirName);
     }
   }
   return { written, skipped: [] };

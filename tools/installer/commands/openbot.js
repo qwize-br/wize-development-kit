@@ -13,12 +13,15 @@ const { loadProjectConfig } = require('../toml.js');
 const { writeZip, MAX_ENTRIES } = require('../zip.js');
 const team = require('../openbot-team.js');
 const sync = require('../openbot-sync.js');
+const chat = require('../agentes-chat.js');
+const { noteOf } = require('../portable-skills.js');
 const shared = require('../render-shared.js');
 
 const USAGE = `Usage:
-  wize-dev-kit openbot export [--profiles a,b] [--lang pt-BR] [--out <dir>] [--json]
+  wize-dev-kit openbot export [--for openbot|agentes-chat] [--profiles a,b] [--lang pt-BR] [--out <dir>] [--json]
   wize-dev-kit openbot sync [--team <file>] [--agents-dir <dir>] [--dry-run] [--adopt] [--allow-outside] [--strict] [--json]
-                            [--profiles a,b] [--lang pt-BR]`;
+                            [--profiles a,b] [--lang pt-BR]
+  Profile "bot": only the skills and personas that work without a repository.`;
 
 const csv = (v) => (typeof v === 'string' ? v.split(',').map(s => s.trim()).filter(Boolean) : null);
 
@@ -65,27 +68,38 @@ const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 function cmdOpenbotExport({ kitRoot, projectRoot, flags = {}, opts = {} }) {
   const json = !!flags.json;
   const io = emitter(opts, json);
-  const noValue = missingValue(flags, ['out', 'profiles', 'lang']);
+  const noValue = missingValue(flags, ['out', 'profiles', 'lang', 'for']);
   if (noValue) return fail(io, json, noValue);
+  const target = flags.for || 'openbot';
+  if (!['openbot', chat.TARGET].includes(target)) return fail(io, json, `unknown target "${target}". Valid: openbot, ${chat.TARGET}`);
+  const isChat = target === chat.TARGET;
   const ctx = resolveContext({ projectRoot, flags });
   if (ctx.unknown.length) return fail(io, json, `unknown profile(s): ${ctx.unknown.join(', ')}. Valid: ${team.KNOWN_PROFILES.join(', ')}`);
   const now = opts.now || new Date();
   const outDir = typeof flags.out === 'string' ? path.resolve(flags.out) : path.join(os.homedir(), 'Downloads');
-  const tm = team.buildTeam(kitRoot, { profiles: ctx.profiles, lang: ctx.lang, cap: opts.cap });
+  const tm = team.buildTeam(kitRoot, { profiles: ctx.profiles, lang: ctx.lang, cap: opts.cap, target });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wize-openbot-'));
   let part = null;
   try {
     const pool = path.join(tmp, 'pool');
     const stage = path.join(tmp, 'stage');
-    team.renderSkillPool(kitRoot, pool, ctx.profiles);
+    const noted = isChat || ctx.profiles.includes(team.BOT);
+    team.renderSkillPool(kitRoot, pool, ctx.profiles, noted ? { noteOf } : {});
+    const leftOut = [];
+    if (isChat) {
+      for (const code of new Set(tm.personas.flatMap(p => p.skills))) {
+        const files = chat.inlineCompanions(path.join(pool, code)).filter(f => !f.endsWith('.toml'));
+        if (files.length) leftOut.push({ skill: code, files });
+      }
+    }
     for (const p of tm.personas) {
       const base = path.join(stage, 'agents', p.key);
       for (const code of p.skills) {
         team.copyTree(path.join(pool, code), path.join(base, 'skills', code));
-        fs.writeFileSync(path.join(base, 'skills', code, team.MARKER), team.markerContent(tm.version));
+        if (!isChat) fs.writeFileSync(path.join(base, 'skills', code, team.MARKER), team.markerContent(tm.version));
       }
       fs.mkdirSync(path.join(base, 'files'), { recursive: true });
-      fs.writeFileSync(path.join(base, 'files', 'SOUL.md'), p.soul);
+      fs.writeFileSync(path.join(base, 'files', isChat ? 'INSTRUCTIONS.md' : 'SOUL.md'), p.soul);
     }
     const manifest = team.buildManifest(tm, { exportedAt: now.toISOString().replace(/\.\d{3}Z$/, 'Z') });
     const errs = team.validateManifest(manifest, stage);
@@ -97,7 +111,7 @@ function cmdOpenbotExport({ kitRoot, projectRoot, flags = {}, opts = {} }) {
     const entries = ['openbot-import.json', ...files].map(name => ({ name, file: path.join(stage, name) }));
 
     fs.mkdirSync(outDir, { recursive: true });
-    const dest = path.join(outDir, `wize-dev-kit-openbot-${localDate(now)}.zip`);
+    const dest = path.join(outDir, `wize-dev-kit-${target}-${localDate(now)}.zip`);
     part = path.join(outDir, `.${path.basename(dest)}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.part`);
     const z = writeZip(part, entries, { mtime: now });
     fs.renameSync(part, dest);
@@ -106,6 +120,7 @@ function cmdOpenbotExport({ kitRoot, projectRoot, flags = {}, opts = {} }) {
     const dropped = tm.personas.flatMap(p => p.dropped.map(d => ({ agent: p.key, skill: d.code, reason: d.reason })));
     const result = {
       ok: true,
+      target,
       path: dest,
       version: tm.version,
       profiles: tm.profiles,
@@ -113,20 +128,24 @@ function cmdOpenbotExport({ kitRoot, projectRoot, flags = {}, opts = {} }) {
       files: z.entries,
       bytes: z.bytes,
       agents: tm.personas.map(p => ({ key: p.key, name: p.name, title: p.title, skills: p.skills, memories: p.memories.length, dropped: p.dropped })),
-      skippedPersonas: tm.inactive.map(p => ({ key: p.key, name: p.name, module: p.module })),
+      skippedPersonas: tm.inactive.map(p => ({ key: p.key, name: p.name, module: p.module, reason: p.reason })),
       dropped,
-      import: 'OpenBot → Server settings → Import → choose this file'
+      ...(isChat ? { leftOut } : {}),
+      import: isChat
+        ? 'agentes.chat → Configurações → Importar e exportar → choose this file. Skills arrive off: turn them on for each agent'
+        : 'OpenBot → Server settings → Import → choose this file'
     };
     if (json) { io.out(result); return { exitCode: 0, ...result }; }
-    io.say(`OpenBot export written: ${dest}`);
+    io.say(`${isChat ? 'agentes.chat' : 'OpenBot'} export written: ${dest}`);
     io.say(`  kit v${tm.version} · profiles ${tm.profiles.join(', ')} · language ${tm.lang} · ${z.entries} files`);
     io.say(`  ${tm.personas.length} agents:`);
     for (const p of tm.personas) io.say(`    ${p.key.padEnd(20)} ${p.name} · ${p.skills.length} skills`);
-    if (tm.inactive.length) io.say(`  not exported (module not active): ${tm.inactive.map(p => `${p.name} (${p.module})`).join(', ')}`);
+    if (tm.inactive.length) io.say(`  not exported: ${tm.inactive.map(p => `${p.name} (${p.reason})`).join(', ')}`);
     if (dropped.length) {
       io.say('  dropped skills:');
       for (const d of dropped) io.say(`    ${d.agent}: ${d.skill} (${d.reason})`);
     }
+    for (const l of leftOut) io.say(`  ${l.skill}: ${l.files.length} file(s) left out (${l.files.join(', ')}); import that skill from GitHub to have them`);
     io.say(`Import: ${result.import}.`);
     return { exitCode: 0, ...result };
   } catch (err) {
@@ -181,7 +200,7 @@ function cmdOpenbotSync({ kitRoot, projectRoot, flags = {}, opts = {} }) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wize-openbot-sync-'));
   try {
     const pool = path.join(tmp, 'pool');
-    team.renderSkillPool(kitRoot, pool, ctx.profiles);
+    team.renderSkillPool(kitRoot, pool, ctx.profiles, ctx.profiles.includes(team.BOT) ? { noteOf } : {});
     const everything = path.join(tmp, 'catalog');
     team.renderSkillPool(kitRoot, everything, team.KNOWN_PROFILES);
     const catalog = new Set(fs.readdirSync(everything));
@@ -224,7 +243,7 @@ function cmdOpenbotSync({ kitRoot, projectRoot, flags = {}, opts = {} }) {
   }
   for (const key of Object.keys(map.agents)) {
     const idle = tm.inactive.find(p => p.key === key);
-    if (idle) warnings.push(`${key} (${idle.name}): module ${idle.module} is not active; pass --profiles ${idle.module} to sync it`);
+    if (idle) warnings.push(`${key} (${idle.name}): ${idle.reason}; ${idle.fix} to sync it`);
   }
   for (const r of reports) for (const w of r.warnings) warnings.push(`${r.key}: ${w}`);
   const kept = reports.reduce((n, r) => n + r.skills.kept.length, 0);
