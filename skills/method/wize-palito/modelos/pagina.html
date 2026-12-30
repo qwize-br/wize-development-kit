@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TÍTULO · explicação desenhada</title>
+<!-- Prefira criar a pasta de trabalho com: node scripts/novo.mjs <pasta> (copia o motor e acerta os caminhos).
+     Para entregar num arquivo só: node scripts/empacotar.mjs pagina.html pagina-final.html -->
+<link rel="stylesheet" href="../nucleo/pagina.css">
+<link rel="stylesheet" href="../nucleo/tema.css">
+<script src="../nucleo/traco.js"></script>
+<script src="../nucleo/moldes.js"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>TÍTULO EM CAIXA ALTA</h1>
+<svg class="rule" id="rule" aria-hidden="true"></svg>
+<p class="sub">Uma linha dizendo o que é esta página e de quando é.</p>
+
+<h2>1. Primeira ideia</h2>
+<p class="read"><b>Frase "como ler" em negrito.</b> Uma ou duas frases curtas em cinza com o contexto.</p>
+<p class="leg"><span><b class="k-ok">Verde</b>: pronto</span><span><b class="k-wip">Laranja</b>: em obra</span><span><b class="k-you">Vermelho</b>: depende de você</span></p>
+<div class="tools"><button class="chip" data-replay="q1">redesenhar</button></div>
+<svg class="sk" id="q1" role="img" aria-label="Descreva o desenho em uma frase"></svg>
+</div>
+
+<script>
+(function () {
+  var T = Traco, M = Traco.moldes, q = new URLSearchParams(location.search), players = {};
+  function show(id, boards) {
+    if (q.get('t') != null) { boards.forEach(function (b) { b.seek(+q.get('t')); }); return; }
+    var ps = boards.map(function (b) { return T.play(b, { onView: true, static: q.has('estatico') }); });
+    players[id] = { replay: function () { ps.forEach(function (p) { p && p.replay(); }); } };
+  }
+  T.ready().then(function () {
+    var r = new T.Board(520, 14); r.line(6, 7, 514, 7); r.mount(document.getElementById('rule')); show('rule', [r]);
+
+    // --- quadro 1: troque pelo seu desenho (coordenadas no espaço 1160 × altura) ---
+    var b = new T.Board(1160, 300);
+    M.trilho(b, 14, 30, 1132, [
+      { titulo: 'ETAPA\nUM', estado: 'ok', nota: 'nota curta' },
+      { titulo: 'ETAPA\nDOIS', estado: 'wip', nota: 'nota curta' },
+      { titulo: 'ETAPA\nTRÊS', estado: 'you', nota: 'nota curta' }
+    ]);
+    b.mount(document.getElementById('q1'));
+    show('q1', [b]);
+
+    document.querySelectorAll('[data-replay]').forEach(function (btn) {
+      btn.addEventListener('click', function () { var p = players[btn.getAttribute('data-replay')]; if (p) p.replay(); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ phase: 1-analysis
 owner: wize-agent-analyst   # Pepper Potts
 status: ready
 description: "Use quando precisar pesquisar um domínio de negócio, indústria ou setor."
+surface: chat
 ---
 
 > **Variante de pesquisa.** Para outros tipos de pesquisa, veja:

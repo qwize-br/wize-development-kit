@@ -6,6 +6,7 @@ name: Create PRD
 phase: 2-plan
 owner: wize-agent-pm   # Maria Hill
 status: ready
+surface: chat
 ---
 
 # Create PRD

@@ -1,6 +1,6 @@
 ---
 code: wize-pre-pr-check
-name: wize-pre-pr-check
+name: Pre-PR Check
 module: core
 description: "Quando for abrir um Pull Request ou PR leia"
 ---

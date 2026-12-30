@@ -5,6 +5,7 @@ description: "Use quando um artefato Wize (brief, PRD, ADR, gate) precisar de re
 name: Editorial Review — Prose
 module: core
 status: ready
+surface: chat
 ---
 
 # Editorial Review — Prose

@@ -20,9 +20,13 @@ const LIMITS = {
 // Modules the kit installs on every project (required: true in module.yaml).
 const REQUIRED_MODULES = ['core', 'builder', 'method', 'tea', 'orchestrator'];
 const OVERLAYS = ['web-overlay', 'app-overlay', 'security-overlay'];
-const KNOWN_PROFILES = [...REQUIRED_MODULES, ...OVERLAYS];
+// `bot` is an export profile, not a kit module: only the skills that work with no
+// repository (`surface: chat`), and only the personas those skills belong to.
+const BOT = 'bot';
+const KNOWN_PROFILES = [...REQUIRED_MODULES, ...OVERLAYS, BOT];
 
-const TRANSVERSAL = ['wize-grill', 'wize-no-ai-slop', 'wize-subtract', 'wize-help'];
+const TRANSVERSAL = ['wize-grill', 'wize-advanced-elicitation', 'wize-no-ai-slop', 'wize-handoff', 'wize-subtract', 'wize-help'];
+const BOT_TRANSVERSAL = [...TRANSVERSAL, 'wize-questionnaire', 'wize-eli5'];
 
 // Wizer: the entries the spec names come first, then his own, then the skills
 // the intent table routes to most often.
@@ -82,7 +86,34 @@ function safeTruncate(str, max) {
 
 // ---- text, per language --------------------------------------------------
 
-function textsFor(lang) {
+// `chat`: no repository in the conversation (the bot profile).
+// `target`: the app that reads the export, 'openbot' or 'agentes-chat'.
+function textsFor(lang, { chat = false, target = 'openbot' } = {}) {
+  const t = baseTexts(lang);
+  const pt = /^pt/i.test(lang);
+  if (chat) {
+    const noRepo = pt
+      ? 'Aqui não há repositório nem terminal. Trabalhe com o que a pessoa colar, anexar ou linkar, entregue o artefato na conversa ou como documento, com o nome de arquivo que a skill indica, e diga o que não deu para conferir.'
+      : 'There is no repository or terminal here. Work with what the person pastes, attaches or links, deliver the artifact in the conversation or as a document titled with the file name the skill gives, and say what you could not check.';
+    t.rules = [...t.rules.slice(0, -1), noRepo];
+    t.artifacts = noRepo;
+    t.chain = pt ? 'Quem faz o quê, em ordem: ' : 'Who does what, in order: ';
+    const kitLines = t.kitLines;
+    t.kitLines = (...a) => kitLines(...a).map((l, i) => (i === 1 ? noRepo : l));
+  }
+  if (target === 'agentes-chat') {
+    t.readSoul = '';
+    t.delegation = pt
+      ? 'Para passar trabalho a outro agente do time, mencione o @ dele na conversa. A mensagem traz: o que entregar, o material de entrada (link, documento ou texto) e o critério de pronto.'
+      : 'To hand work to another agent of the team, mention its @ in the conversation. The message carries what to deliver, the input material (link, document or text) and the done criterion.';
+    t.identity = (n, key, code, v) => (pt
+      ? `Você é ${n} (skill \`${code}\`), do time Wize Dev Kit v${v}. As skills wize-* vêm do repositório do kit; não edite à mão.`
+      : `You are ${n} (skill \`${code}\`), from the Wize Dev Kit v${v} team. The wize-* skills come from the kit repository; do not edit them by hand.`);
+  }
+  return t;
+}
+
+function baseTexts(lang) {
   if (/^pt/i.test(lang)) {
     return {
       rules: [
@@ -161,8 +192,9 @@ function loadPersonas(assets) {
 
 const ownerOf = (a) => String(a.owner || '').trim().split(/\s+/)[0];
 
-function selectSkills(persona, assets, { cap = LIMITS.skills } = {}) {
+function selectSkills(persona, assets, { cap = LIMITS.skills, chat = false } = {}) {
   const byCode = new Map(assets.map(a => [a.code, a]));
+  const fits = (code) => !chat || code === persona.code || byCode.get(code).surface === 'chat';
   const owned = assets
     .filter(a => a.kind !== 'agent' && ownerOf(a) === persona.code)
     .map(a => a.code).sort();
@@ -176,29 +208,39 @@ function selectSkills(persona, assets, { cap = LIMITS.skills } = {}) {
     ...persona.yamlSkills,
     ...owned,
     ...overlayExtra,
-    ...TRANSVERSAL,
+    ...(chat ? BOT_TRANSVERSAL : TRANSVERSAL),
     ...(isOrch ? ORCHESTRATOR_ROUTING : [])
   ])];
   const dropped = [];
   const present = [];
   for (const code of wanted) {
-    if (byCode.has(code)) present.push(code);
-    else dropped.push({ code, reason: 'not active for these profiles' });
+    if (!byCode.has(code)) dropped.push({ code, reason: 'not active for these profiles' });
+    else if (!fits(code)) dropped.push({ code, reason: 'needs a repository (bot profile)' });
+    else present.push(code);
   }
   const keep = present.slice(0, cap);
   for (const code of present.slice(cap)) dropped.push({ code, reason: `over the ${cap}-skill cap` });
-  return { skills: keep, dropped };
+  // Skills that are this persona's own, not the shared set: a persona left with
+  // none has nothing to do in a bot.
+  const own = keep.filter(c => c !== persona.code && !BOT_TRANSVERSAL.includes(c));
+  return { skills: keep, dropped, own };
 }
 
-function buildTeam(kitRoot, { profiles = ['core'], lang = 'pt-BR', cap = LIMITS.skills } = {}) {
+function buildTeam(kitRoot, { profiles = ['core'], lang = 'pt-BR', cap = LIMITS.skills, target = 'openbot' } = {}) {
   const { profiles: active } = normalizeProfiles(profiles);
+  const chat = active.includes(BOT);
   const version = require(path.resolve(kitRoot, 'package.json')).version;
   const assets = shared.collectAssets(kitRoot, { profiles: active });
-  const t = textsFor(lang);
+  const t = textsFor(lang, { chat, target });
   const all = loadPersonas(assets);
   const isActive = (p) => REQUIRED_MODULES.includes(p.module) || active.includes(p.module);
-  const personas = all.filter(isActive);
-  const inactive = all.filter(p => !isActive(p)).map(p => ({ code: p.code, key: p.key, name: p.name, title: p.title, module: p.module }));
+  const works = (p) => !chat || selectSkills(p, assets, { cap, chat }).own.length > 0;
+  const personas = all.filter(p => isActive(p) && works(p));
+  const inactive = all.filter(p => !personas.includes(p)).map(p => ({
+    code: p.code, key: p.key, name: p.name, title: p.title, module: p.module,
+    reason: isActive(p) ? 'no skill that works without a repository' : `module ${p.module} is not active`,
+    fix: isActive(p) ? 'leave out --profiles bot' : `pass --profiles ${p.module}`
+  }));
   const nameOf = (code) => (personas.find(p => p.code === code) || {}).name;
   const names = (...codes) => codes.map(nameOf).filter(Boolean).join('/');
 
@@ -206,10 +248,10 @@ function buildTeam(kitRoot, { profiles = ['core'], lang = 'pt-BR', cap = LIMITS.
     names('wize-agent-analyst'), names('wize-agent-pm'),
     names('wize-agent-ux-designer', 'wize-agent-solution-strategist'),
     names('wize-agent-architect'),
-    `${names('wize-agent-test-architect')} (${t.chainRisk})`,
+    chat ? '' : `${names('wize-agent-test-architect')} (${t.chainRisk})`,
     names('wize-agent-dev'),
-    `${names('wize-agent-test-architect')} (${t.chainGate})`,
-    `${names('wize-agent-pm')} (${t.chainStatus})`
+    chat ? '' : `${names('wize-agent-test-architect')} (${t.chainGate})`,
+    chat ? '' : `${names('wize-agent-pm')} (${t.chainStatus})`
   ].filter(s => s && !/^\s*\(/.test(s));
 
   const rosterItems = personas.map(p => `${p.key}: ${p.name}, ${p.title}`);
@@ -221,7 +263,7 @@ function buildTeam(kitRoot, { profiles = ['core'], lang = 'pt-BR', cap = LIMITS.
   ];
 
   for (const p of personas) {
-    const sel = selectSkills(p, assets, { cap });
+    const sel = selectSkills(p, assets, { cap, chat });
     p.skills = sel.skills;
     p.dropped = sel.dropped;
     p.rules = t.rules;
@@ -234,7 +276,7 @@ function buildTeam(kitRoot, { profiles = ['core'], lang = 'pt-BR', cap = LIMITS.
     ].map(m => safeTruncate(m, LIMITS.memory));
     p.block = agentsBlock(p, t, version);
   }
-  return { version, lang, profiles: active, personas, inactive };
+  return { version, lang, target, profiles: active, personas, inactive };
 }
 
 // "prefix a; b; c" packed into strings of at most `max` characters.
@@ -257,7 +299,7 @@ function soulOf(p, t) {
 // Persona summary + work rules + pointer to SOUL.md, at most 2000 characters.
 // Only the summary is ever cut; the rules and the pointer always survive.
 function descriptionOf(p, t) {
-  const tail = `\n\n${t.rulesHeading}:\n${t.rules.map(r => `- ${r}`).join('\n')}\n\n${t.readSoul}`;
+  const tail = `\n\n${t.rulesHeading}:\n${t.rules.map(r => `- ${r}`).join('\n')}${t.readSoul ? `\n\n${t.readSoul}` : ''}`;
   const head = `${p.name}, ${p.title}. `;
   const room = LIMITS.description - tail.length - head.length;
   return head + safeTruncate(p.summary, Math.max(room, 40)) + tail;
@@ -307,11 +349,11 @@ function upsertKitBlock(content, block, heading) {
 
 // Renders every active skill once, with the Anthropic SKILL.md emitter, so each
 // agent folder is a copy of what the other harnesses get.
-function renderSkillPool(kitRoot, dir, profiles) {
+function renderSkillPool(kitRoot, dir, profiles, opts = {}) {
   shared.clearWriteGuard();
   shared.setProbeMode(false);
   shared.resetWriteStats();
-  shared.renderAnthropicSkills(kitRoot, dir, { profiles });
+  shared.renderAnthropicSkills(kitRoot, dir, { profiles, ...opts });
   shared.resetWriteStats();
 }
 
@@ -418,7 +460,7 @@ function isDir(p) {
 }
 
 module.exports = {
-  MARKER, markerContent, LIMITS, KNOWN_PROFILES, REQUIRED_MODULES, TRANSVERSAL,
+  MARKER, markerContent, LIMITS, BOT, KNOWN_PROFILES, REQUIRED_MODULES, TRANSVERSAL,
   BLOCK_BEGIN, BLOCK_END,
   normalizeProfiles, keyOf, readYamlList, safeTruncate, textsFor,
   buildTeam, selectSkills, descriptionOf, agentsBlock, upsertKitBlock,

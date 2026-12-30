@@ -86,6 +86,20 @@ A change is:
 
 If you pick 4+ changes, you'll execute 0. Choose.
 
+#### Turn mistakes into checks
+
+For each mistake that repeated, or that a review or a gate caught late, ask what would have caught it without a person:
+
+| Kind of mistake | Becomes |
+|---|---|
+| **Mechanical**: a fixed pattern, a banned API, an import, a file in the wrong place, a missing field | A deterministic check: lint rule, test, pre-commit hook or CI job. Never a line of prose. |
+| **Judgement**: naming, cohesion, "fits the code around it" | A line in the review standard, read by whoever reviews |
+| **Missing information**: nobody knew where it was, or had no access | A pointer in `AGENTS.md` / `project-context.md`, or the access |
+
+Read the existing checks first (scripts, CI, hooks): a check that exists but is not wired, or is silently broken, is the finding. A repository where nothing runs on push is a finding by itself.
+
+Look at the opposite too: an instruction nobody follows, or that changes nothing, gets deleted. A check counts toward the 1–3 changes and needs an owner like any other.
+
 ### 4. Write the doc
 
 Use the template; close the retro with the doc in front of the team.
@@ -140,6 +154,10 @@ attendees: [Hill, Tony, Mantis, Pepper, Fury, Hawkeye, Shuri]
 1. **Sprint-status delegation rotation** — when Hill is OOO, Wizer takes over. *Owner: Wizer. By: Sprint 8 Day 1.*
 2. **Slice-check every story at planning** — any story that can't be described as a single PR gets split before it's pulled. *Owner: Tony. By: Sprint 8 planning.*
 3. **Vendor fallback drill** — quarterly, simulate top-3 vendor outages. *Owner: Hawkeye + Tony. By: end of Q3.*
+
+## Mistakes turned into checks
+- Raw SQL in a controller (twice) → lint rule `no-raw-query`, runs in CI. *Owner: Shuri. By: Sprint 8 Day 2.*
+- Unclear names in the billing module → line in the review standard. *Owner: Tony.*
 
 ## Decisions made
 - Mailer retry policy updated (NFR-01-1).

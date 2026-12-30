@@ -1,0 +1,40 @@
+/* indice.css · layout da página de entrada (menu). Usa as mesmas variáveis --marca-* do quadro. */
+* { box-sizing: border-box }
+body { margin: 0; background: var(--marca-fundo); color: var(--marca-tinta); font-family: var(--marca-fonte-texto); line-height: 1.5; padding: 0 }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px 80px }
+.mono { font-family: var(--marca-fonte-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase }
+header { padding: 44px 0 30px; border-bottom: 1px solid var(--marca-linha); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px }
+header .mono { color: var(--marca-suave) }
+header h1 { font-weight: 400; font-family: var(--marca-fonte-titulo); font-weight: 400; font-size: 76px; line-height: .95; letter-spacing: -.02em; margin: 10px 0 0; text-align: left; text-transform: none }
+header p { margin: 0; max-width: 300px; font-size: 14.5px; color: var(--marca-suave); text-align: right }
+a.quadro { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; background: var(--marca-superficie); color: var(--marca-superficie-texto); text-decoration: none; padding: 30px 34px; margin: 28px 0 0; border-radius: var(--marca-canto) }
+a.quadro .mono { color: var(--marca-superficie-suave) }
+a.quadro b { font-weight: 400; display: block; font-family: var(--marca-fonte-titulo); font-weight: 400; font-size: 44px; line-height: 1.05; margin: 8px 0 8px }
+a.quadro span.t { color: var(--marca-superficie-suave); font-size: 15.5px }
+a.quadro .pill { background: var(--marca-fundo); color: var(--marca-tinta); border-radius: 999px; padding: 12px 24px; white-space: nowrap }
+a.quadro:hover .pill { background: var(--marca-cartao) }
+.rota { background: var(--marca-lateral); color: var(--marca-lateral-texto); padding: 24px 34px 28px; margin: 12px 0 44px; border-radius: var(--marca-canto) }
+.rota .mono { color: var(--marca-lateral-suave) }
+.passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 14px; border-top: 1px solid color-mix(in srgb, var(--marca-lateral-texto) 22%, transparent) }
+.passos a { display: block; padding: 14px 16px 4px 16px; color: inherit; text-decoration: none; border-right: 1px solid color-mix(in srgb, var(--marca-lateral-texto) 22%, transparent) }
+.passos a:first-child { padding-left: 0 } .passos a:last-child { border-right: 0 }
+.passos a u { text-decoration: none; font-family: var(--marca-fonte-mono); font-size: 11px; letter-spacing: .1em; color: var(--marca-lateral-suave) }
+.passos a b { display: block; font-family: var(--marca-fonte-titulo); font-weight: 400; font-size: 24px; line-height: 1.15; margin: 2px 0 }
+.passos a span { font-size: 13px; color: var(--marca-lateral-suave) }
+.passos a:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px }
+section.p { border-top: 1px solid var(--marca-tinta); padding: 18px 0 40px }
+section.p .topo { display: flex; justify-content: space-between; align-items: baseline; color: var(--marca-suave) }
+section.p h2 { font-family: var(--marca-fonte-titulo); font-weight: 400; font-size: 40px; line-height: 1.05; letter-spacing: -.01em; margin: 8px 0 4px; text-transform: none }
+section.p p.para { margin: 0 0 14px; color: var(--marca-suave); font-size: 15px }
+a.arq { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: baseline; text-decoration: none; color: inherit; border-top: 1px solid var(--marca-linha); padding: 13px 6px 13px 0 }
+a.arq:last-of-type { border-bottom: 1px solid var(--marca-linha) }
+a.arq u { text-decoration: none; font-family: var(--marca-fonte-mono); font-size: 11px; letter-spacing: .08em; color: var(--marca-suave) }
+a.arq b { display: block; font-weight: 600; font-size: 17px; letter-spacing: -.02em }
+a.arq span { font-size: 13.5px; color: var(--marca-suave) }
+a.arq s { text-decoration: none; font-family: var(--marca-fonte-mono); font-size: 14px; color: var(--marca-suave) }
+a.arq:hover { background: color-mix(in srgb, var(--marca-tinta) 6%, transparent) } a.arq:hover s { color: var(--marca-tinta) }
+a.arq.novo b::after { content: "novo"; font-family: var(--marca-fonte-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; background: var(--marca-tinta); color: var(--marca-fundo); padding: 2px 7px; margin-left: 8px; vertical-align: 2px; border-radius: 3px }
+.falta { border: 1px dashed var(--marca-suave); padding: 18px 22px; color: var(--marca-suave); font-size: 14.5px; margin-top: 8px }
+footer { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--marca-linha); display: flex; justify-content: space-between; color: var(--marca-suave) }
+@media (max-width: 860px) { .grade { grid-template-columns: 1fr } header { display: block } header h1 { font-weight: 400; font-size: 52px } header p { text-align: left; margin-top: 12px } a.quadro { grid-template-columns: 1fr } .passos a { border-right: 0; padding-left: 0 } }

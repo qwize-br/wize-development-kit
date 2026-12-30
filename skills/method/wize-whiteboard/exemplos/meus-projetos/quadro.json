@@ -1,0 +1,94 @@
+{
+  "titulo": "Meus três projetos",
+  "marca": "Exemplo · quadro branco",
+  "subtitulo": "Exemplo inventado: três projetos, cada um com as suas explicações em palitinho.",
+  "saida": "quadro.html",
+  "faixas": [
+    {
+      "titulo": "LOJA DE BAIRRO",
+      "subtitulo": "o site de pedidos",
+
+      "quadros": [
+        {
+          "titulo": "Como um pedido chega",
+          "como_ler": "Siga o boneco da esquerda para a direita.",
+          "texto": "Do pedido no celular até a entrega; o círculo vermelho marca onde o cliente mais desiste.",
+          "desenho": "desenhos/fluxo-pedido.js",
+          "altura": 440
+        },
+        {
+          "titulo": "Em que pé está",
+          "como_ler": "Leia o carimbo embaixo de cada caixa.",
+          "texto": "Cada parte do site, o que já saiu e o que espera uma decisão sua.",
+          "desenho": "desenhos/estado-loja.js",
+          "altura": 280
+        }
+      ]
+    },
+    {
+      "titulo": "APP DE TREINO",
+      "subtitulo": "o primeiro lançamento",
+
+      "quadros": [
+        {
+          "titulo": "Como funciona um teste A/B",
+          "como_ler": "Quatro passos, um desenho por passo.",
+          "texto": "Duas versões, metade das pessoas em cada uma, e a que converte mais vence.",
+          "desenho": "desenhos/passo-ab.js",
+          "altura": 360
+        },
+        {
+          "titulo": "Antes e depois da tela inicial",
+          "como_ler": "Compare o rosto do boneco nos dois lados.",
+          "texto": "A tela nova tem um botão só.",
+          "desenho": "desenhos/antes-depois.js",
+          "altura": 400
+        }
+      ]
+    },
+    {
+      "titulo": "CANAL DE VÍDEOS",
+      "subtitulo": "a rotina da semana",
+
+      "quadros": [
+        {
+          "titulo": "Os três projetos lado a lado",
+          "como_ler": "O cartão vermelho é o único que espera por você.",
+          "texto": "Verde está pronto, laranja está em obra.",
+          "desenho": "desenhos/tres-projetos.js",
+          "altura": 330,
+          "nota": "Exemplo: troque os cartões pelos seus projetos."
+        },
+        {
+          "titulo": "Visitas por semana",
+          "como_ler": "A barra verde é a que mudou o jogo.",
+          "texto": "Os valores são de exemplo; num quadro real, só números com fonte.",
+          "desenho": "desenhos/numero.js",
+          "altura": 380
+        },
+        {
+          "titulo": "Texto livre quando o desenho não precisa",
+          "como_ler": "Um quadro também pode ser só HTML.",
+          "texto": "Use para checklist, tabela ou links.",
+          "html": "<ul><li>Roteiro da semana: <b>pronto</b></li><li>Gravação: em obra</li><li>Publicação: depende de você</li></ul>"
+        }
+      ]
+    }
+  ],
+  "entrada": {
+    "arquivo": "index.html",
+    "marca": "Exemplo",
+    "titulo": "Meus três projetos",
+    "subtitulo": "Tudo abre sem internet. Clique em qualquer linha.",
+    "destaque": {
+      "titulo": "Quadro branco: os três projetos num lugar só",
+      "texto": "Sete quadros em três faixas. Clique num tópico e a tela vai até ele.",
+      "botao": "Abrir o quadro →"
+    },
+    "ordem": [
+      { "titulo": "Loja de bairro", "texto": "o pedido e o estado", "alvo": "quadro:1" },
+      { "titulo": "App de treino", "texto": "teste A/B e tela nova", "alvo": "quadro:3" },
+      { "titulo": "Canal de vídeos", "texto": "a rotina e os números", "alvo": "quadro:5" }
+    ]
+  }
+}

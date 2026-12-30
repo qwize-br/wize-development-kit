@@ -7,6 +7,34 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > **0.10.0 and earlier are in Brazilian Portuguese** and are kept verbatim as a
 > historical record (not back-translated).
 
+## [0.31.0] — 2026-12-30
+
+Version 0.30.0 was never published to npm: this release is the first one there with the Orca plugin, `wize-palito` and `wize-whiteboard` described in the 0.30.0 entry.
+
+### Added
+
+- **Skills importable from GitHub**: `skills/` holds every kit skill as a ready `SKILL.md`, in five groups (`bot`, `method`, `web`, `app`, `security`), generated from `src/` by `npm run build:skills` and checked byte for byte in CI. `skills/bot` has the ones that work with no repository or terminal; each opens with a note that says what to do without `.wize/`. Not part of the npm package. Guide: `docs/BOTS.md`.
+- **Claude Code marketplace** (`.claude-plugin/marketplace.json`): plugins `wize-bot`, `wize-dev-kit`, `wize-web`, `wize-app` and `wize-security`.
+- **`openbot export --for agentes-chat`**: a zip agentes.chat imports. The full persona goes to `files/INSTRUCTIONS.md`, the text files of each skill go inside its `SKILL.md` (the import brings nothing else), scripts left out are listed, and delegation is by @mention.
+- **Profile `bot`** for `openbot export` and `sync`: only the skills marked `surface: chat`, and only the personas that own one.
+- **`wize-handoff`** (core skill): one-page handoff to another conversation, agent or person, with checked state, next steps and failed attempts.
+- **`wize-questionnaire`** (core skill): turns open questions into a document someone outside the conversation can answer alone, then routes the answers back. Core now renders 80 entries in Claude Code (78 + 2).
+- **Trigger tests**: about 100 sentences in Portuguese and English against the intent table of `wize-help`.
+
+### Changed
+
+- **`wize-grill`** asks in short numbered rounds (up to four questions that do not depend on each other) instead of one at a time, settles terms in `.wize/knowledge/glossary.md` during the interview, attacks or defends an existing idea on request, and can keep a record another conversation resumes from.
+- **`wize-brainstorming`, `wize-advanced-elicitation`, `wize-review-adversarial` and `wize-party-mode`** left `status: stub` and are now complete.
+- **`wize-investigate`** requires one command that fails because of the bug, already run, before any hypothesis; hypotheses carry a prediction that can fail.
+- **`wize-retrospective`** turns repeated mechanical mistakes into a lint rule, test or CI job.
+- **Intent routing** matches whole words instead of substrings ("quadro" no longer contains "ADR"), ignores small words, and has rows for seven existing skills that had none (elicitation, ELI5, no-ai-slop, palito, whiteboard, subtract, debt). Broad triggers such as "contrato", "tag", "publicar", "performance" and "segurança" became specific phrases.
+- **OpenBot export**: the shared set gains `wize-advanced-elicitation` (which `wize-grill` calls) and `wize-handoff`. At the 32-skill cap, Wizer no longer carries `wize-nfr-principles` and `wize-trigger-map`.
+- Display names of `wize-pre-pr-check` and the four `wize-sec-*` skills, so a link to the repository root does not import them twice.
+
+### Removed
+
+- The rendered `.kimi/skills/` copy that was tracked in this repository (52 files, out of date).
+
 ## [0.30.0] — 2026-12-20
 
 ### Added

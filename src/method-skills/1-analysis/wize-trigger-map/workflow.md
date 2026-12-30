@@ -7,6 +7,7 @@ phase: 1-analysis
 owner: wize-agent-analyst   # Pepper Potts
 absorbs: "WDS Saga — Phase 2 (Trigger Mapping)"
 status: ready
+surface: chat
 ---
 
 # Trigger Map

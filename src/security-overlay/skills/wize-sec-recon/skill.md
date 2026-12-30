@@ -2,7 +2,7 @@
 
 code: wize-sec-recon
 description: "Use quando o scope de segurança estiver autorizado e precisar executar reconhecimento passivo (nmap) nos alvos."
-name: wize-sec-recon
+name: Security Recon
 overlay: security
 module: security-overlay
 owner: wize-sec-red-teamer  # Natasha Romanoff

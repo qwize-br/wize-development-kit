@@ -97,7 +97,7 @@ Commands:
   workflow <create|list>  Manage workflows.
   validate                Run schema + lint + dry-run validators.
   doctor [--json] [--strict]  Diagnose the kit + project state (hydration, skew, leaks) and suggest fixes.
-  openbot <export|sync>   Agents for the OpenBot app: export [--profiles a,b] [--lang pt-BR] [--out <dir>] [--json] writes an import .zip; sync [--dry-run] [--adopt] [--allow-outside] [--strict] [--json] [--team <file>] [--agents-dir <dir>] [--profiles a,b] [--lang pt-BR] refreshes imported agents in place.
+  openbot <export|sync>   Agents for the OpenBot app: export [--for openbot|agentes-chat] [--profiles a,b] [--lang pt-BR] [--out <dir>] [--json] writes an import .zip (profile bot: only what works without a repository); sync [--dry-run] [--adopt] [--allow-outside] [--strict] [--json] [--team <file>] [--agents-dir <dir>] [--profiles a,b] [--lang pt-BR] refreshes imported agents in place.
   document-project        Document the current repo (quick | initial_scan | full_rescan | deep_dive); existing files are kept unless --force.
   help                    Show this message.
 

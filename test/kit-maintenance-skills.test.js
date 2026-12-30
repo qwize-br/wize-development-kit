@@ -104,7 +104,7 @@ test('module.yaml describes wize-update as maintenance', () => {
 });
 
 test('dogfood copies no longer recommend npm view', () => {
-  for (const rel of ['.cursor/rules/wize-help.mdc', '.kimi/skills/wize-help/SKILL.md', '.opencode/commands/wize-help.md', '.wize/agents/wize-help.md']) {
+  for (const rel of ['.cursor/rules/wize-help.mdc', 'skills/method/wize-help/SKILL.md', '.opencode/commands/wize-help.md', '.wize/agents/wize-help.md']) {
     const text = read(rel);
     assert.ok(!text.includes('npm view wize-dev-kit version'), rel);
     assert.ok(text.includes('version-check --json'), rel);

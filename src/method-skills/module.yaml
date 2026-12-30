@@ -1,6 +1,6 @@
 code: method
 name: "Wize Method — AI Agile Lifecycle"
-description: "Full-lifecycle AI agile development: analysis, planning, solutioning, implementation. Inspired by BMAD Method v6.8.0 + WDS phases."
+description: "Full-lifecycle AI agile development: analysis, planning, solutioning, implementation. Inspired by BMAD Method (v6.8.0, revisited at v7.3.0) + WDS phases."
 default_selected: true
 required: true
 

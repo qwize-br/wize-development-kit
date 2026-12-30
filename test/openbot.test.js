@@ -712,7 +712,7 @@ test('CLI help lists openbot with its sub-commands', () => {
   for (const args of [['help'], ['openbot', '--help']]) {
     const r = cli(args);
     assert.match(r.stdout, /openbot <export\|sync>/);
-    assert.match(r.stdout, /export \[--profiles a,b\] \[--lang pt-BR\] \[--out <dir>\]/);
+    assert.match(r.stdout, /export \[--for openbot\|agentes-chat\] \[--profiles a,b\] \[--lang pt-BR\] \[--out <dir>\]/);
     assert.match(r.stdout, /--adopt/);
   }
 });

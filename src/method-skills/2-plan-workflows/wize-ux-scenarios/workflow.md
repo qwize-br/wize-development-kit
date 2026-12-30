@@ -7,6 +7,7 @@ phase: 2-plan
 owner: wize-agent-ux-designer   # Mantis (absorbs WDS Freya)
 absorbs: "WDS Freya — Phase 3 (8-question dialog)"
 status: ready
+surface: chat
 ---
 
 # UX Scenarios

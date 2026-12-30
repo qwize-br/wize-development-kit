@@ -18,6 +18,9 @@ const SKILLS = {
   'wize-subtract': { dir: 'wize-subtract', marker: 'Subtraction Hunter' },
   'wize-debt':     { dir: 'wize-debt',     marker: 'wize-debt:' },
   'wize-eli5':     { dir: 'wize-eli5',     marker: 'Explain Like I Am 5' },
+  'wize-grill':    { dir: 'wize-grill',    marker: 'Ask the frontier, in rounds' },
+  'wize-handoff':  { dir: 'wize-handoff',  marker: 'Check before you claim' },
+  'wize-questionnaire': { dir: 'wize-questionnaire', marker: 'Settle the send' },
   'wize-palito':   { dir: 'wize-palito',   marker: 'Palito — explicação didática' },
   'wize-whiteboard': { dir: 'wize-whiteboard', marker: 'quadro branco de explicações' },
 };

@@ -5,6 +5,7 @@ description: "Use quando um artefato Wize precisar de revisão estrutural — se
 name: Editorial Review — Structure
 module: core
 status: ready
+surface: chat
 ---
 
 # Editorial Review — Structure

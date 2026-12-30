@@ -2,7 +2,7 @@
 
 code: wize-sec-scope
 description: "Use para criar ou re-assinar o scope.md de segurança. Guia o usuário com perguntas e gera o arquivo com hash SHA-256."
-name: wize-sec-scope
+name: Security Scope
 overlay: security
 module: security-overlay
 owner: wize-sec-red-teamer  # Natasha Romanoff

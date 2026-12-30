@@ -6,6 +6,7 @@ name: PR/FAQ
 phase: 1-analysis
 owner: wize-agent-analyst   # Pepper Potts
 status: ready
+surface: chat
 ---
 
 # PR/FAQ — Working Backwards

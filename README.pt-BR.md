@@ -57,7 +57,7 @@ A Peggy Carter (docs) atua em todas as fases, e a Natasha Romanoff entra quando 
 
 | Perfil | O que adiciona | Entradas no Claude Code |
 |---|---|---|
-| **Wize Dev Core** | Ciclo completo (análise → plano → solução → implementação) + Test Architect + UX Whiteport + Agent Builder. Sempre instalado. | 78: 10 personas, o alias `/wize`, 67 workflows e skills |
+| **Wize Dev Core** | Ciclo completo (análise → plano → solução → implementação) + Test Architect + UX Whiteport + Agent Builder. Sempre instalado. | 80: 10 personas, o alias `/wize`, 67 workflows e skills |
 | **Wize Web Dev** *(overlay)* | Scaffolds web, spec de landing page (objetivo de conversão, mensagem, critérios de gate), SEO, analytics, playbook WCAG para o Mantis, Playwright/Vitest para o Hawkeye. | +4: `wize-web-scaffold`, `wize-web-landing-page`, `wize-web-seo-audit`, `wize-web-deploy` |
 | **Wize App Development** *(overlay)* | Scaffolds mobile, listagem em loja, gate de revisão da App Store (auditoria de rejeição no momento da publicação), diretrizes de plataforma (HIG / Material 3), Detox/Maestro para o Hawkeye. | +4: `wize-app-scaffold`, `wize-app-store-listing`, `wize-app-store-review`, `wize-app-release-channels` |
 | **Wize Security** *(overlay)* | **Pentester de IA.** Pipeline de pentest file-first (recon → enumerate → SAST → DAST → report) conduzido por **Natasha Romanoff**, a persona `red-teamer`, com gate de escopo, classificação OWASP/CVSS e relatório executivo. | +4: `wize-sec-scope`, `wize-sec-recon`, `wize-sec-enumerate`, `wize-sec-pentest` |
@@ -140,6 +140,8 @@ Os 12 alvos de IDE são gerados a partir da mesma fonte; formato e mecânica mud
 
 O **OpenBot** é um app de agentes, não um alvo de IDE, então não entra na contagem acima e não tem entrada no `project.toml`. `npx wize-dev-kit openbot export` monta um `.zip` de importação com um agente por persona; `npx wize-dev-kit openbot sync` renova, depois de cada atualização do kit, os agentes que você já importou. [Docs →](docs/harnesses/openbot.pt-BR.md)
 
+**Bots** podem importar as skills direto deste repositório, sem instalador: [`skills/bot`](skills/bot) tem as que funcionam sem projeto (entrevista, brainstorming, pesquisa, brief, PRD, revisões, passagem de trabalho, escrita). No agentes.chat, importe pelo link `https://github.com/qwize-br/wize-development-kit/tree/main/skills/bot`, ou traga as personas como agentes com `npx wize-dev-kit openbot export --for agentes-chat`. No Claude Code, `/plugin marketplace add qwize-br/wize-development-kit` e `/plugin install wize-bot@wize`. [Docs →](docs/BOTS.pt-BR.md)
+
 ---
 
 ## O elenco
@@ -169,9 +171,9 @@ Cada passo é um slash command na sua IDE; cada persona lê o artefato anterior 
 1.  /wize-orchestrator          Wizer cumprimenta, lê config, detecta estado e roteia.
 
 2.  /wize-grill                  Qualquer persona te entrevista até entendimento
-                                compartilhado antes de redigir — uma pergunta por
-                                vez, cada uma com resposta recomendada (oferecida,
-                                nunca imposta).
+                                compartilhado antes de redigir, em rodadas curtas e
+                                numeradas; toda pergunta traz resposta recomendada
+                                (oferecida, nunca imposta).
     /wize-product-brief         Pepper transforma a demanda bruta em brief.md.
     /wize-trigger-map           Pepper mapeia psicologia do usuário → metas de negócio (WDS).
     /wize-research              Pepper sintetiza evidências externas (opcional).
@@ -215,7 +217,11 @@ Transversais:
                                 prepara a branch do bump localmente e abre o PR
                                 após uma confirmação de push.
     /wize-grill                 Entrevista-até-entendimento antes de qualquer passo
-                                de autoria.
+                                de autoria. Também ataca ou defende uma ideia, a pedido.
+    /wize-questionnaire         Perguntas para quem não está na conversa (cliente,
+                                gestor, especialista), prontas para enviar e responder.
+    /wize-handoff               Passagem de uma página para outra conversa, agente ou
+                                pessoa: estado conferido, próximos passos, o que falhou.
     /wize-eli5                  Explique qualquer coisa a qualquer um — vocabulário,
                                 analogias, tom, profundidade e framing calibrados
                                 para o ouvinte (idade, papel, relação).
@@ -336,7 +342,7 @@ npx wize-dev-kit workflow <create|list>  # cria ou lista workflows customizados
 npx wize-dev-kit doctor [--json] [--strict]  # diagnostica kit / projeto / hidratação / adapters / gates
 npx wize-dev-kit validate        # checagens estruturais nos assets do kit
 npx wize-dev-kit document-project [quick|initial_scan|full_rescan|deep_dive] [--resume] [--force] [--target <path>]
-npx wize-dev-kit openbot export [--profiles a,b] [--lang pt-BR] [--out <dir>]  # zip do time para o app OpenBot
+npx wize-dev-kit openbot export [--profiles a,b] [--lang pt-BR] [--out <dir>] [--for agentes-chat]  # zip do time para o OpenBot ou o agentes.chat
 npx wize-dev-kit openbot sync [--dry-run] [--adopt]  # renova no lugar os agentes já importados no OpenBot
 npx wize-dev-kit uninstall       # remove .wize/ (seu código permanece intacto)
 npx wize-dev-kit help            # referência de comandos
@@ -354,6 +360,7 @@ npx wize-dev-kit version-check [--json] [--exit-code]  # pin, hidratação e reg
 - [`DECISIONS.md`](DECISIONS.md) — log de decisões.
 - [`CHANGELOG.md`](CHANGELOG.md) — histórico de releases.
 - [`docs/WORKTREES.pt-BR.md`](docs/WORKTREES.pt-BR.md) — worktrees, hydrate, hooks e o fluxo de update.
+- [`docs/BOTS.pt-BR.md`](docs/BOTS.pt-BR.md) — skills em um bot: importação por link, agentes por zip, plugin do Claude Code.
 - [`docs/harnesses/`](docs/harnesses/) — um doc por [harness suportada](#harnesses-suportadas), em português + [English](README.md#supported-harnesses).
 - [`integrations/orca-plugin/`](integrations/orca-plugin/) — o plugin do Orca que instala o kit por um painel lateral ([Instalar pelo Orca](#instalar-pelo-orca)).
 
@@ -367,7 +374,8 @@ npx wize-dev-kit version-check [--json] [--exit-code]  # pin, hidratação e reg
 
 ## Inspiração & créditos
 
-- [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) por Brian (BMad) Madison — ciclo ágil de IA, personas de agentes, padrão de instalador, sistema de módulos.
+- [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) por Brian (BMad) Madison — ciclo ágil de IA, personas de agentes, padrão de instalador, sistema de módulos. A versão 7.3 também serviu de base para o modo ataca/defende e o registro de sessão do `/wize-grill`, e para as versões atuais de brainstorming, elicitação, revisão adversarial e party mode.
+- [Skills](https://github.com/mattpocock/skills) por Matt Pocock (MIT) — grill-me: rodadas sobre as perguntas em aberto, fatos pesquisados, glossário escrito durante a entrevista; também a referência de `/wize-handoff`, `/wize-questionnaire`, do comando vermelho no `/wize-investigate` e dos erros que viram checagem no `/wize-retrospective`.
 - [Whiteport Design Studio expansion](https://github.com/bmad-code-org/bmad-method-wds-expansion) — metodologia UX-first, panteão nórdico (Saga, Freya), estrutura de fases.
 - [No AI Slop](https://github.com/petergyang/no-ai-slop) por Peter Yang — higiene de escrita que elimina padrões de AI slop sem achatar a voz do autor; a inspiração para `/wize-no-ai-slop`.
 - [unslop](https://github.com/michaelshimeles/skills/tree/main/unslop) por Lauren Tan (MIT) — checagens de artefatos de chatbot, de ator oculto e de listas com rótulo em negrito no `/wize-no-ai-slop`; ideias adaptadas, sem texto copiado.
