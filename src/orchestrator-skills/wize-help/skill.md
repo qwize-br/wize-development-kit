@@ -69,7 +69,7 @@ Never pick Quick Dev to dodge writing artifacts. If the demand needs an AC, it i
 
 ### Step 2c — intent-based routing (check first)
 
-When the user's message contains a clear intent phrase, route directly to the matching skill. The intent table maps user language to skills. Match is case-insensitive and substring-based — "quero pesquisar concorrência" matches `wize-market-research` because "pesquisar concorrência" is in the table.
+When the user's message contains a clear intent phrase, route directly to the matching skill. The intent table maps user language to skills. Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and the small words in between ("criar uma story" is "criar story"); another form of the same verb counts too. Longest match wins; on a tie, the phrase that comes first in the message.
 
 If multiple intents match, pick the most specific (longest phrase match). If still ambiguous, ask one clarifying question. In text-only harnesses, ask that question. In rich-UI harnesses, offer a menu of the matching options.
 
@@ -110,56 +110,56 @@ Adapters ausentes (skills or `/wize-*` commands missing in this checkout) → hy
 
 ### Intent routing table
 
-Match is case-insensitive, substring-based. Longest match wins. When no intent matches, fall back to the phase heuristic (Step 2b).
+Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and the small words in between ("criar uma story" is "criar story"); another form of the same verb counts too. Longest match wins; on a tie, the phrase that comes first in the message. When no intent matches, fall back to the phase heuristic (Step 2b).
 
 **Research:**
 | Intent phrases | Skill |
 |---|---|
-| "pesquisar mercado", "market research", "concorrência", "competidores", "competition" | `wize-market-research` |
-| "pesquisar domínio", "domain research", "entender o domínio", "domain", "indústria", "industry" | `wize-domain-research` |
-| "pesquisar tecnologia", "tech research", "technical research", "stack research", "ferramentas" | `wize-technical-research` |
-| "pesquisar" (genérico, sem qualificador específico) | `wize-research` (dispatcher) |
+| "pesquisar mercado", "market research", "concorrência", "competidores", "competition", "pesquisa de mercado", "concorrentes" | `wize-market-research` |
+| "pesquisar domínio", "domain research", "entender o domínio", "domain", "indústria", "industry", "pesquisa de domínio" | `wize-domain-research` |
+| "pesquisar tecnologia", "tech research", "technical research", "stack research", "ferramentas", "pesquisa técnica", "comparar bibliotecas", "compara bibliotecas" | `wize-technical-research` |
+| "pesquisar", "pesquisa sobre" (genérico, sem qualificador específico) | `wize-research` (dispatcher) |
 | "PR/FAQ", "press release", "working backwards" | `wize-prfaq` |
 | "documentar projeto", "baseline", "brownfield", "document project" | `wize-document-project` |
-| "trigger map", "mapear gatilhos", "trigger" | `wize-trigger-map` |
+| "trigger map", "mapear gatilhos", "mapa de gatilhos" | `wize-trigger-map` |
 | "refresh knowledge", "atualizar conhecimento", "consolidar docs" | `wize-refresh-knowledge` |
 
 **Planning:**
 | Intent phrases | Skill |
 |---|---|
-| "criar brief", "product brief", "briefing", "brief do produto" | `wize-product-brief` |
-| "criar prd", "PRD", "requisitos", "especificação", "product requirements" | `wize-create-prd` |
+| "criar brief", "product brief", "briefing", "brief do produto", "cria brief", "escreve brief", "monta brief" | `wize-product-brief` |
+| "criar prd", "PRD", "requisitos", "especificação", "product requirements", "cria prd", "escreve prd" | `wize-create-prd` |
 | "validar prd", "revisar prd", "validate prd", "prd validation" | `wize-validate-prd` |
 | "editar prd", "atualizar prd", "mudar prd", "edit prd" | `wize-edit-prd` |
 | "cenários de UX", "ux scenarios", "cenários de uso", "user scenarios" | `wize-ux-scenarios` |
-| "design de interface", "ux design", "design system", "interface", "wireframe", "layout" | `wize-ux-design` |
+| "design de interface", "ux design", "wireframe", "layout" | `wize-ux-design` |
 
 **Architecture:**
 | Intent phrases | Skill |
 |---|---|
-| "arquitetura", "architecture", "ADR", "decisão técnica", "design do sistema", "componentes" | `wize-create-architecture` |
+| "arquitetura", "architecture", "ADR", "decisão técnica", "design do sistema", "componentes do sistema" | `wize-create-architecture` |
 | "tech vision", "visão técnica", "north star", "stack decision", "stack family" | `wize-tech-vision` |
-| "NFR", "non-functional", "requisitos não-funcionais", "nfr principles", "performance", "segurança", "a11y", "accessibility" | `wize-nfr-principles` |
+| "NFR", "non-functional", "requisitos não-funcionais", "nfr principles", "a11y", "accessibility", "requisitos de performance", "requisitos de segurança" | `wize-nfr-principles` |
 | "epics", "stories", "histórias", "épicos", "slice", "fatiar", "criar stories" | `wize-create-epics-and-stories` |
-| "design system", "tokens", "component library", "biblioteca de componentes" | `wize-design-system` |
+| "design system", "component library", "biblioteca de componentes", "design tokens" | `wize-design-system` |
 | "project context", "contexto do projeto", "consolidar artefatos" | `wize-project-context` |
 | "readiness", "pronto para implementar", "implementation readiness", "gate de solução" | `wize-check-implementation-readiness` |
 
 **Implementation:**
 | Intent phrases | Skill |
 |---|---|
-| "corrigir bug", "bug fix", "consertar", "hotfix", "arrumar", "corrigir erro" | `wize-quick-dev` |
-| "implementar story", "dev story", "codar", "desenvolver", "implementar", "fazer story" | `wize-dev-story` |
-| "code review", "revisar código", "revisão de código", "peer review" | `wize-code-review` |
+| "corrigir bug", "bug fix", "consertar", "hotfix", "arrumar", "corrigir erro", "corrige bug", "conserta", "arruma" | `wize-quick-dev` |
+| "implementar story", "dev story", "codar", "desenvolver", "implementar", "fazer story", "implementa story" | `wize-dev-story` |
+| "code review", "revisar código", "revisão de código", "peer review", "revisa código" | `wize-code-review` |
 | "pr audit", "auditar pr", "auditoria de pr", "auditor de pr", "auditar pull request", "auditar um pr", "pr de terceiro", "revisar pr de terceiro", "pr é seguro", "esse pr é seguro", "pode mergear esse pr", "esse pr pode mergear", "pr externo" | `wize-pr-audit` |
 | "landing page", "criar landing page", "página de vendas", "página de captura", "página de conversão", "squeeze page", "waitlist page" | `wize-web-landing-page` (web overlay) |
-| "investigar", "debug", "problema", "root cause", "causa raiz", "regressão" | `wize-investigate` |
+| "investigar", "debug", "problema", "root cause", "causa raiz", "regressão", "investiga" | `wize-investigate` |
 | "checkpoint", "validar direção", "mid-story check" | `wize-checkpoint-preview` |
 | "criar story", "nova story", "author story", "escrever story" | `wize-create-story` |
 | "sprint planning", "planejar sprint", "planejamento", "plan sprint" | `wize-sprint-planning` |
 | "sprint status", "status do sprint", "como está o sprint" | `wize-sprint-status` |
 | "correct course", "corrigir curso", "sprint drifting", "desbloquear" | `wize-correct-course` |
-| "release", "lançar", "publicar", "deploy core", "bump versão", "tag", "shipping" | `wize-release` |
+| "release", "lançar", "deploy core", "bump versão", "shipping", "publicar versão", "criar tag" | `wize-release` |
 | "changelog", "notas de versão", "release notes", "gerar changelog" | `wize-changelog` |
 
 **Testing:**
@@ -189,9 +189,18 @@ Match is case-insensitive, substring-based. Longest match wins. When no intent m
 | "checklist", "o que falta", "o que já foi feito", "acompanhamento", "me atualiza", "cadê que paramos", "what's left" | `wize-check` |
 | "retrospective", "retrospectiva", "retro", "lições aprendidas" | `wize-retrospective` |
 | "personas", "quem faz o quê", "roster", "equipe" | List personas relevant to active profiles |
-| "mission", "missão", "contrato", "mission contract" | Emit filled mission contract |
-| "grill", "sabatinar", "questionar", "afiar", "elicitation" | `wize-grill` |
-| "brainstorm", "brainstorming", "ideias", "chuva de ideias" | `wize-brainstorming` |
+| "mission", "missão", "mission contract", "contrato de missão" | Emit filled mission contract |
+| "grill", "sabatinar", "questionar", "afiar", "sabatina", "questiona", "me questiona", "faz perguntas", "entrevista", "ataca essa ideia", "defende essa ideia", "attack this", "testa essa ideia" | `wize-grill` |
+| "brainstorm", "brainstorming", "ideias", "chuva de ideias", "ideias para" | `wize-brainstorming` |
+| "elicitation", "elicitação", "premortem", "5 whys", "5 porquês", "laddering", "scamper" | `wize-advanced-elicitation` |
+| "handoff", "passagem de bastão", "continuar em outra conversa", "continuar em outro chat", "passar para outro agente" | `wize-handoff` |
+| "questionário", "questionnaire", "perguntas para enviar", "perguntas para o cliente" | `wize-questionnaire` |
+| "eli5", "explica como se eu tivesse", "explica para leigo", "explicar para leigo", "explain like" | `wize-eli5` |
+| "ai slop", "cara de IA", "escrito por IA", "humanizar texto" | `wize-no-ai-slop` |
+| "palito", "stick figure", "explica com desenho" | `wize-palito` |
+| "quadro branco", "whiteboard" | `wize-whiteboard` |
+| "over-engineering", "simplificar", "o que dá para cortar", "delete-list" | `wize-subtract` |
+| "dívida técnica", "tech debt", "wize-debt" | `wize-debt` |
 | "spec", "specification", "especificação formal" | `wize-spec` |
 | "adversarial review", "revisão adversarial", "ataque à solução" | `wize-review-adversarial` |
 | "edge case", "casos de borda", "edge case hunter" | `wize-review-edge-case-hunter` |
@@ -200,14 +209,14 @@ Match is case-insensitive, substring-based. Longest match wins. When no intent m
 | "index docs", "indexar docs", "índice" | `wize-index-docs` |
 | "shard doc", "quebrar doc", "documento grande" | `wize-shard-doc` |
 | "customize", "customizar", "personalizar kit" | `wize-customize` |
-| "create agent", "criar agente", "novo agente" | `wize-create-agent` |
-| "create skill", "criar skill", "nova skill" | `wize-create-skill` |
+| "create agent", "criar agente", "novo agente", "cria agente" | `wize-create-agent` |
+| "create skill", "criar skill", "nova skill", "cria skill" | `wize-create-skill` |
 | "create workflow", "criar workflow", "novo workflow" | `wize-create-workflow` |
-| "onboarding", "instalar kit", "primeiro uso" | `wize-onboarding` |
+| "instalar kit", "primeiro uso", "onboarding do kit" | `wize-onboarding` |
 | "party mode", "multi-agent", "reunir agentes" | `wize-party-mode` |
 | "atualizar o kit", "tem atualização", "nova versão do kit", "update the kit", "wize update" | `wize-update` |
 | "skills ausentes", "os comandos /wize sumiram", "comandos /wize sumiram", "worktree nova sem skills", "worktree nova", "hidratar", "hydrate" | `wize-update` (hydrate path) |
-| "openbot", "agentes no openbot", "exportar agentes para o openbot", "export agents to openbot" | `wize-update` (openbot path) |
+| "openbot", "agentes no openbot", "exportar agentes para o openbot", "export agents to openbot", "agentes.chat", "exportar agentes para o agentes.chat" | `wize-update` (openbot path) |
 
 ## Step 2.5 — kit state (proactive)
 
