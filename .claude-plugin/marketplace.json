@@ -1,0 +1,66 @@
+{
+  "name": "wize",
+  "owner": {
+    "name": "Qwize",
+    "url": "https://github.com/qwize-br"
+  },
+  "description": "Wize Development Kit: personas, method, test architecture and overlays as skills.",
+  "plugins": [
+    {
+      "name": "wize-bot",
+      "source": "./",
+      "strict": false,
+      "description": "Skills that work in a bot with no repository: interviews, research, briefs, writing.",
+      "category": "development",
+      "license": "MIT",
+      "skills": [
+        "./skills/bot/"
+      ]
+    },
+    {
+      "name": "wize-dev-kit",
+      "source": "./",
+      "strict": false,
+      "description": "Skills that work in a bot with no repository: interviews, research, briefs, writing. The personas and the rest of the lifecycle. These read and write .wize/ in a repository.",
+      "category": "development",
+      "license": "MIT",
+      "skills": [
+        "./skills/bot/",
+        "./skills/method/"
+      ]
+    },
+    {
+      "name": "wize-web",
+      "source": "./",
+      "strict": false,
+      "description": "Web overlay: scaffold, landing page spec, SEO audit, deploy.",
+      "category": "development",
+      "license": "MIT",
+      "skills": [
+        "./skills/web/"
+      ]
+    },
+    {
+      "name": "wize-app",
+      "source": "./",
+      "strict": false,
+      "description": "App overlay: scaffold, store listing, store review, release channels.",
+      "category": "development",
+      "license": "MIT",
+      "skills": [
+        "./skills/app/"
+      ]
+    },
+    {
+      "name": "wize-security",
+      "source": "./",
+      "strict": false,
+      "description": "Security overlay: the red-teamer and the pentest pipeline. Only for targets authorized in .wize/security/scope.md.",
+      "category": "development",
+      "license": "MIT",
+      "skills": [
+        "./skills/security/"
+      ]
+    }
+  ]
+}

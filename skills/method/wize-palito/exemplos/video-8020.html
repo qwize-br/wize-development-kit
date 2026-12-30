@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A regra 80/20 · vídeo desenhado</title>
+<!-- Página de vídeo: abre em ?w=1080&h=1920 (vertical) ou ?w=1920&h=1080 (horizontal).
+     Contrato com o render: window.__ready, __duration, __seek(t), __intervals. -->
+<link rel="stylesheet" href="../nucleo/video.css">
+<script src="../nucleo/traco.js"></script>
+<script src="../nucleo/moldes.js"></script>
+</head>
+<body>
+<svg id="cena"></svg>
+<div id="leg" class="leg-video"></div>
+<script>
+(function () {
+  var T = Traco, M = Traco.moldes, q = new URLSearchParams(location.search);
+  var W = +(q.get('w') || 1080), H = +(q.get('h') || 1920), V = H > W;
+  document.documentElement.style.setProperty('--w', W + 'px');
+  document.documentElement.style.setProperty('--h', H + 'px');
+  document.body.classList.add(V ? 'vertical' : 'horizontal');
+
+  window.__ready = T.ready().then(function () {
+    var GAP = 400, N = 4, X = function (k) { return k * (W + GAP); };
+    var b = new T.Board(N * W + (N - 1) * GAP, H, { view: { w: W, h: H }, boil: 8, speed: 1.15, textSpeed: 30, stroke: V ? 6 : 5.5, wobble: 6.5 });
+    var cues = [], frameAt = [];
+    // quadro k: a câmera chega em t0; o desenho cabe entre t0+0.8 e t1; a fala aparece junto
+    function quadro(k, t0, t1, fala, desenha) {
+      frameAt.push(t0);
+      b.cam(t0, { x: X(k), y: 0, w: W, h: H }, k ? 0.8 : 0);
+      b.within(t0 + (k ? 0.8 : 0.25), t1, function () { desenha(X(k)); });
+      cues.push({ t: t0 + (k ? 0.5 : 0.2), text: fala });
+    }
+    // 1. abertura
+    quadro(0, 0, 3.4, 'Sabe por que tanta coisa fica pela metade?', function (x) {
+      if (V) {
+        b.title(x + W / 2, 330, 'A REGRA 80/20', { size: 118 });
+        b.stick(x + W / 2 - 40, 1420, { s: 4.2, poses: [[0, 'pensa']], faces: [[0, 'pensativo']] });
+        b.think(x + W / 2 + 60, 560, 330, 230, '?', { size: 120, to: [x + W / 2 + 10, 860] });
+      } else {
+        b.title(x + W / 2, 190, 'A REGRA 80/20', { size: 104 });
+        b.stick(x + 820, 900, { s: 3.3, poses: [[0, 'pensa']], faces: [[0, 'pensativo']] });
+        b.think(x + 960, 330, 320, 200, '?', { size: 110, to: [x + 860, 520] });
+      }
+    });
+
+    // 2. 20% das tarefas, 80% do resultado
+    quadro(1, 4.2, 9.0, '2 em cada 10 tarefas trazem quase todo o resultado.', function (x) {
+      var g = V ? { x: x + 110, y: 330, bw: 140, bh: 104, gp: 40, hy: 270, hs: 64 } : { x: x + 110, y: 250, bw: 112, bh: 86, gp: 28, hy: 560, hs: 58 };
+      if (V) b.stick(x + 930, 1400, { s: 2.6, flip: true, poses: [[0, 'aponta']], faces: [[0, 'feliz']] });
+      else b.stick(x + 1760, 900, { s: 2.6, flip: true, poses: [[0, 'aponta']], faces: [[0, 'feliz']] });
+      b.text(g.x, g.hy, '10 TAREFAS', { size: g.hs, anchor: 'start' });
+      b.together(function () {
+        for (var i = 0; i < 10; i++) {
+          var c = i % 5, r = Math.floor(i / 5), bx = g.x + c * (g.bw + g.gp), by = g.y + r * (g.bh + g.gp);
+          b.box(bx, by, g.bw, g.bh, { r: 6, delay: i * 0.08 });
+          b.line(bx + 16, by + g.bh * 0.42, bx + g.bw - 16, by + g.bh * 0.42, { sw: 2.5, color: 'muted', delay: 0.4 + i * 0.08 });
+          b.line(bx + 16, by + g.bh * 0.66, bx + g.bw * 0.6, by + g.bh * 0.66, { sw: 2.5, color: 'muted', delay: 0.5 + i * 0.08 });
+        }
+      });
+      var rcx = g.x + g.bw + g.gp / 2, rcy = g.y + g.bh / 2;
+      b.ring(rcx, rcy, g.bw + g.gp * 0.9, g.bh * 0.85, { color: 'ok', sw: 5 });
+      if (V) {
+        b.arrow(g.x - 22, rcy + 20, x + 225, 760, { bend: 60, sw: 4, color: 'ok' });
+        b.bars(x + 150, 770, 620, 520, [80, 20], { labels: ['AS 2', 'AS 8'], lsize: 52, colors: ['ok', 'muted'], values: ['80%', '20%'], vsize: 72, xLabel: '', yLabel: '' });
+        b.text(x + 460, 1430, 'DO RESULTADO', { size: 62 });
+      } else {
+        b.arrow(rcx + 40, g.y - g.bh * 0.95, x + 1090, 330, { bend: -70, sw: 4, color: 'ok' });
+        b.bars(x + 1120, 230, 460, 520, [80, 20], { labels: ['AS 2', 'AS 8'], lsize: 46, colors: ['ok', 'muted'], values: ['80%', '20%'], vsize: 64 });
+        b.text(x + 1350, 880, 'DO RESULTADO', { size: 54 });
+      }
+    });
+
+    // 3. antes e depois
+    quadro(2, 10.0, 14.8, 'Faça essas duas primeiro. O resto pode esperar.', function (x) {
+      var ts = V ? 56 : 50;
+      // ANTES: seis tarefas começadas, nenhuma terminada
+      function meias(bb, px, py, pw) {
+        var bw = Math.min(V ? 150 : 130, (pw - 48) / 3), bh = bw * 0.72;
+        for (var i = 0; i < 6; i++) {
+          var bx = px + (i % 3) * (bw + 24), by = py + 10 + Math.floor(i / 3) * (bh + 24);
+          bb.box(bx, by, bw, bh, { r: 5 }); bb.hatch(bx + 4, by + 4, bw / 2 - 4, bh - 8, { color: 'wip', gap: 12, sw: 2 });
+        }
+      }
+      var fs = V ? 3.0 : 2.3;
+      M.antesDepois(b, x + (V ? 80 : 110), V ? 190 : 150, V ? W - 160 : W - 220, V ? 1300 : 760, {
+        titulo: 'ANTES: TUDO PELA METADE', desenho: function (bb, px, py, pw, ph) {
+          meias(bb, px + 10, py, pw * 0.62);
+          bb.stick(px + pw * 0.83, py + ph - 4, { s: fs, poses: [[0, 'duvida']], faces: [[0, 'triste']] });
+        } }, {
+        titulo: 'DEPOIS: O QUE IMPORTA, FEITO', desenho: function (bb, px, py, pw, ph) {
+          var bw = V ? 190 : 170, bh = bw * 0.72, y0 = py + 20;
+          for (var i = 0; i < 2; i++) { var bx = px + 20 + i * (bw + 34); bb.box(bx, y0, bw, bh, { r: 6, color: 'ok' }); bb.check(bx + bw / 2 - 30, y0 + bh / 2 + 6, 1.8); }
+          bb.stick(px + pw * 0.83, py + ph - 4, { s: fs, poses: [[0, 'comemora']], faces: [[0, 'feliz']] });
+        } }, { vertical: V, size: ts, gap: V ? 110 : 120 });
+    });
+
+    // 4. fechamento
+    quadro(3, 15.2, 17.9, 'Publique os 20% que importam. Depois, sofistique.', function (x) {
+      var cx = x + W / 2;
+      if (V) {
+        b.stamp(cx, 470, 'PRIMEIRO OS 20%', { color: 'ok', size: 92, sw: 6, rot: -4 });
+        b.stick(cx, 1440, { s: 4.2, poses: [[0, 'comemora']], faces: [[0, 'feliz']] });
+        b.together(function () { b.star(cx - 330, 820, 50, { color: 'wip' }); b.star(cx + 320, 760, 40, { color: 'wip' }); b.star(cx + 280, 1100, 30, { color: 'wip' }); });
+      } else {
+        b.stamp(cx, 260, 'PRIMEIRO OS 20%', { color: 'ok', size: 96, sw: 6, rot: -4 });
+        b.stick(cx, 920, { s: 3.2, poses: [[0, 'comemora']], faces: [[0, 'feliz']] });
+        b.together(function () { b.star(cx - 380, 560, 46, { color: 'wip' }); b.star(cx + 360, 500, 38, { color: 'wip' }); b.star(cx + 300, 760, 28, { color: 'wip' }); });
+      }
+    });
+
+    var dur = 19.5;
+    cues.forEach(function (c, i) { c.d = (i + 1 < cues.length ? cues[i + 1].t : dur) - c.t; });
+    b.mount(document.getElementById('cena'));
+    var cap = new T.Captions(document.getElementById('leg'), cues);
+    window.__duration = dur;
+    window.__intervals = b.drawIntervals();
+    window.__frames = frameAt;
+    window.__seek = function (t) {
+      b.seek(t); cap.seek(t);
+      return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+    };
+    window.__seek(+(q.get('t') || 0));
+    if (q.has('play')) T.play({ seek: function (t) { window.__seek(t); }, duration: dur, svg: document.getElementById('cena') });
+    return dur;
+  });
+})();
+</script>
+</body>
+</html>

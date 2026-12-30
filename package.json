@@ -30,6 +30,7 @@
   "scripts": {
     "install:wize": "node tools/installer/wize-cli.js install",
     "uninstall:wize": "node tools/installer/wize-cli.js uninstall",
+    "build:skills": "node tools/build-skills.js",
     "validate": "node tools/installer/validators/run-all.js",
     "test": "node --test test/**/*.test.js test/*.test.js",
     "prepublishOnly": "npm test && npm run validate"
