@@ -161,6 +161,15 @@
 - **D10.4 — Persona do overlay ganha nome Marvel:** o `red-teamer` passa a ter o nome de exibição **Natasha Romanoff** (espionagem/operação ofensiva sob mandato — casa com o scope-gate do overlay). Mudança **apenas de nome de exibição**: o `code` permanece `wize-sec-red-teamer` (identificador de invocação e diretório dos 9 adapters, estável). "Red-Teamer" fica no `title`. _Deadpool foi avaliado e rejeitado: o nome entra no corpo do SKILL.md como instrução e o personagem é o que mais ignora autorização — conflita com o design de consentimento do overlay._ Remove Black Widow do pool de personas reservadas no `ROSTER.md`.
 - **D10.5 — Correções de tooling/qualidade:** (a) `readYamlField` passa a ler **block scalars** (`description: |`) — antes toda descrição renderizada terminava em `— |` nos 9 adapters; (b) `npm test` deixa de usar glob não-recursivo e passa a rodar também `test/security-overlay/**` (evita 8 testes stale passarem despercebidos); (c) adicionado workflow de **CI** (`ci.yml`) em push/PR (Node 20+24), já que só existia `publish.yml` por tag; (d) roster do `AGENTS.md` gerado passa a ser ordenado deterministicamente e marca a persona opt-in do overlay.
 
+### Fase 11 — Skills em bots e revisão das referências (2026-12-30)
+
+- **D11.1 — `skills/` versionado e gerado:** o repositório passa a ter as skills já renderizadas em `skills/{bot,method,web,app,security}/<code>/SKILL.md`, para importação por link do GitHub e como marketplace do Claude Code (`.claude-plugin/marketplace.json`). A fonte continua em `src/`; um teste compara byte a byte e falha quando a pasta fica para trás. Não vai no pacote npm.
+- **D11.2 — `surface: chat`:** marca a skill que entrega algo útil sem repositório nem terminal. Decide o grupo `bot`, a nota no topo do `SKILL.md` e o perfil `bot` do export. O corpo é um só para todas as harnesses: não há versão paralela para bots.
+- **D11.3 — agentes.chat pelo formato do OpenBot:** `openbot export --for agentes-chat` usa o mesmo manifesto, com a persona em `files/INSTRUCTIONS.md` e os arquivos de texto da skill dentro do `SKILL.md`, porque a importação de lá só traz esse arquivo.
+- **D11.4 — `wize-grill` em rodadas:** troca "uma pergunta por vez" por rodadas de até quatro perguntas independentes entre si (a fronteira da árvore de decisões). Em chat, cada ida e volta custa mais do que ler quatro perguntas com resposta recomendada. Quem pedir uma por vez recebe uma por vez. _Revê D10.2._
+- **D11.5 — O que não veio das referências:** o runtime `_bmad` + `uv` e os scripts Python do BMAD 7.3 (o kit segue sem dependência além do Node) e a geração de HTML no fim das sessões.
+- **D11.6 — Gatilhos testados:** frases reais → skill, em CI, contra a tabela de intenções. A regra passou de substring para palavra inteira. O teste cobre a tabela, não o modelo que a lê.
+
 ## Perguntas em aberto
 
 _(serão preenchidas conforme a entrevista avança)_
