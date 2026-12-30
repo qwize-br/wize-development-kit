@@ -4,6 +4,7 @@ description: "Use quando qualquer agente for escrever ou editar texto para usuá
 name: No AI Slop
 module: core
 status: ready
+surface: chat
 ---
 
 # No AI Slop — human writing hygiene

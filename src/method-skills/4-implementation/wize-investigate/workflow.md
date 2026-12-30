@@ -44,20 +44,36 @@ Shuri drives. Hawkeye on call for test-specific analysis. Wizer is on call for c
 
 One paragraph: what broke, when it was first noticed, who reported it, and how serious. If you cannot write this in 3 sentences, the report is too broad.
 
-### 2. Reproduce
+### 2. Get a red command
 
-Step-by-step: how to reproduce locally. Include environment (OS, Node version, branch), commands, expected vs. actual output. If unreproducible, mark "not reproducible after N attempts" and stop.
+Before any hypothesis, have **one command that fails because of this bug, already run, with its output in the report**. It is what tells you the cause is found and, later, that the fix works. It has to be:
+
+- **Red for this symptom.** It fails on the reported behavior, not on something next to it, and turns green when the bug is gone.
+- **Deterministic.** For a flaky bug, loop it (`for i in $(seq 50)`) until it fails often enough to trust, and pin time, seed and order.
+- **Fast.** Seconds. Go around the UI, the network and the build when you can.
+- **Runnable by an agent.** No manual clicks.
+
+Usual forms, cheapest first: a failing test, a `curl` against a local server, a CLI call with a saved input, a captured request replayed, a script that calls the function, a headless browser, `git bisect run`.
+
+Then **shrink it**: remove input, configuration and steps while it stays red. What is left often points at the cause.
+
+Record environment (OS, runtime version, branch), the command, expected vs. actual output. Remove secrets and personal data from pasted logs and captured requests.
+
+If you cannot get red, stop here. Write "not reproducible after N attempts", what you tried, and what would help: access to the environment, a log, a real payload. Do not go on to hypotheses.
 
 ### 3. Hypothesize
 
-List 3 root causes, ranked by likelihood. For each:
+List 3 to 5 root causes, ranked by likelihood. For each:
 - What would explain the symptoms.
+- A prediction that can fail: "if X is the cause, changing Y turns the command green". No prediction, no hypothesis.
 - A 1-line test to confirm or refute.
 - Confidence: low / medium / high.
 
 ### 4. Verify
 
-For each hypothesis, run the 1-line test. Record: confirmed / refuted / inconclusive. If all refuted, return to step 3 and re-rank.
+For each hypothesis, run the 1-line test, changing one thing at a time. Record: confirmed / refuted / inconclusive. If all refuted, return to step 3 and re-rank.
+
+Tag every temporary log with one prefix (`[DEBUG-a4f2]`), so a single `grep` finds them all. Remove them before you conclude.
 
 ### 5. Conclude
 
@@ -66,6 +82,7 @@ Pick the surviving root cause. State:
 - **Fix path:** {one paragraph: what to change and why}.
 - **Effort:** S / M / L.
 - **Risk of fix:** low / medium / high.
+- **Regression test:** where the red command becomes a test, at the level where the bug really happens. If no level can hold it, say so: that is a finding about the design.
 - **Recommended next step:** open a quick-dev, open a story, or escalate.
 
 ### 6. Hand off
@@ -93,8 +110,8 @@ status: concluded
 {one paragraph}
 
 ## Reproduce
-1. ...
-2. ...
+**Red command:** `{command}` ({n} s, fails {k}/{n} runs)
+**Environment:** {OS, runtime version, branch}
 **Expected:** {x}
 **Actual:** {y}
 
@@ -105,6 +122,7 @@ status: concluded
 ## Conclude
 - **Root cause:** {description}
 - **Fix path:** {one paragraph}
+- **Regression test:** {file and level}
 - **Effort:** M
 - **Risk of fix:** low
 - **Next:** /wize-create-story (E04-S05)
@@ -112,6 +130,7 @@ status: concluded
 
 ## Anti-patterns Shuri rejects
 
+- Reading code to build a theory before there is a red command. (The theory then picks the evidence.)
 - Skipping the hypothesis ranking. (Ranking forces you to consider alternatives.)
 - Stopping at "I think it's X" without the verification test. (Confirmation bias.)
 - Mixing the investigation with the fix. (Investigate, then propose; do not edit code yet.)

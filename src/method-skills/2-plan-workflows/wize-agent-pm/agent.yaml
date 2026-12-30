@@ -21,6 +21,8 @@ skills:
   - wize-validate-prd
   - wize-sprint-planning
   - wize-sprint-status
+  - wize-spec
+  - wize-questionnaire
 
 inputs:
   - ".wize/planning/brief.md"

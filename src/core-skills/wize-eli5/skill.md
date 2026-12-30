@@ -4,6 +4,7 @@ description: "Use quando alguém pedir para explicar um conceito, trecho de cód
 name: ELI5
 module: core
 status: ready
+surface: chat
 ---
 
 # ELI5 — Explain Like I Am 5

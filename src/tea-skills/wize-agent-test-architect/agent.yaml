@@ -35,6 +35,7 @@ skills:
   - wize-tea-nfr
   - wize-tea-review
   - wize-tea-gate
+  - wize-review-adversarial
 
 inputs:
   - ".wize/solutioning/architecture.md"

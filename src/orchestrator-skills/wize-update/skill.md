@@ -65,6 +65,8 @@ Rules: never commit on the default branch, never force-push, never merge.
 
 When the user runs the team in OpenBot, a kit update does not reach the agents they already imported. Offer, once, `npx --yes wize-dev-kit@latest openbot sync --dry-run`, show its summary, and run it without `--dry-run` only after a yes. For a first import, `npx wize-dev-kit openbot export` writes the zip; the user imports it in OpenBot under Server settings → Import. Guide: `docs/harnesses/openbot.md`.
 
+For agentes.chat, the first import is `npx wize-dev-kit openbot export --for agentes-chat` (add `--profiles bot` when the agents have no repository), imported under Configurações → Importar e exportar. Guide: `docs/BOTS.md`.
+
 ## When NOT to use
 
 - The user only wants to know whether an update exists: Step 1 alone answers that. Do not push into Step 3 unasked.
