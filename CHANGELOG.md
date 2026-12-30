@@ -7,7 +7,9 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > **0.10.0 and earlier are in Brazilian Portuguese** and are kept verbatim as a
 > historical record (not back-translated).
 
-## [Unreleased]
+## [0.31.0] — 2026-12-30
+
+Version 0.30.0 was never published to npm: this release is the first one there with the Orca plugin, `wize-palito` and `wize-whiteboard` described in the 0.30.0 entry.
 
 ### Added
 
