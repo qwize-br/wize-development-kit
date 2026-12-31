@@ -73,6 +73,8 @@ When the user's message contains a clear intent phrase, route directly to the ma
 
 If multiple intents match, pick the most specific (longest phrase match). If still ambiguous, ask one clarifying question. In text-only harnesses, ask that question. In rich-UI harnesses, offer a menu of the matching options.
 
+For a read-only question about how this project works, route to `wize-eli5` in mentoring mode and stop before kit maintenance (Step 2.5). Keep requests to review, debug or change code on their respective routes.
+
 **Fuzzy demand → suggest a grill.** When the route lands on an authoring step (brief, PRD, epics/stories, architecture, plan) and the demand still carries unresolved decisions, append one line: *"Want me to grill you first (`wize-grill`)? Sharper answers, sharper {artifact}."* Suggest, never force — and never for Quick Dev.
 
 ### Step 2d — phase heuristic (fallback)
@@ -196,6 +198,7 @@ Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and
 | "handoff", "passagem de bastão", "continuar em outra conversa", "continuar em outro chat", "passar para outro agente" | `wize-handoff` |
 | "questionário", "questionnaire", "perguntas para enviar", "perguntas para o cliente" | `wize-questionnaire` |
 | "eli5", "explica como se eu tivesse", "explica para leigo", "explicar para leigo", "explain like" | `wize-eli5` |
+| "onde vejo isso no código", "explica esse diff", "o que esse teste garante", "o que a Shuri mudou", "o que a Shuri acabou de alterar", "where is this rule enforced", "walk me through this diff", "what does this test prove", "dónde veo esto en el código" | `wize-eli5` (mentoring mode) |
 | "ai slop", "cara de IA", "escrito por IA", "humanizar texto" | `wize-no-ai-slop` |
 | "palito", "stick figure", "explica com desenho" | `wize-palito` |
 | "quadro branco", "whiteboard" | `wize-whiteboard` |

@@ -55,7 +55,13 @@ const CASES = {
   'wize-advanced-elicitation': ['faz um premortem desse plano', 'aplica os 5 porquês aqui'],
   'wize-handoff': ['faz um handoff para outra conversa', 'prepara a passagem de bastão para o João', 'resume para eu continuar em outro chat'],
   'wize-questionnaire': ['monta um questionário para o cliente responder', 'escreve as perguntas para enviar ao cliente'],
-  'wize-eli5': ['explica como se eu tivesse 5 anos', 'explica para leigo o que é webhook'],
+  'wize-eli5': [
+    'explica como se eu tivesse 5 anos', 'explica para leigo o que é webhook',
+    'Wizer, onde vejo isso no código?', 'me explica esse diff do login',
+    'o que esse teste garante?', 'o que a Shuri acabou de alterar?',
+    'o que a Shuri mudou nesse PR?', 'where is this rule enforced?',
+    'walk me through this diff', 'what does this test prove?', '¿dónde veo esto en el código?'
+  ],
   'wize-no-ai-slop': ['tira a cara de IA desse texto', 'esse texto parece escrito por IA'],
   'wize-palito': ['explica com desenho de palito'],
   'wize-whiteboard': ['monta um quadro branco com as explicações'],
@@ -73,7 +79,8 @@ const CASES = {
 // Everyday words that contain a trigger ("quADRo", "monTAGem", "eSPECial").
 const NO_MATCH = [
   'bom dia', 'obrigado, ficou ótimo', 'a montagem do evento é amanhã', 'coloca no quadro da sala', 'é um caso especial',
-  'revisa o contrato do cliente', 'adiciona uma tag no produto', 'publicar o post no blog', 'melhora a performance da tela'
+  'revisa o contrato do cliente', 'adiciona uma tag no produto', 'publicar o post no blog', 'melhora a performance da tela',
+  'como funciona o frete?', 'o teste passou'
 ];
 
 for (const [code, sentences] of Object.entries(CASES)) {

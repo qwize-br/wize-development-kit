@@ -222,9 +222,9 @@ Transversais:
                                 gestor, especialista), prontas para enviar e responder.
     /wize-handoff               Passagem de uma página para outra conversa, agente ou
                                 pessoa: estado conferido, próximos passos, o que falhou.
-    /wize-eli5                  Explique qualquer coisa a qualquer um — vocabulário,
-                                analogias, tom, profundidade e framing calibrados
-                                para o ouvinte (idade, papel, relação).
+    /wize-eli5                  Adapta a explicação a quem pergunta. Em dúvidas como
+                                “Onde vejo isso no código?”, a mentoria mostra onde
+                                a regra é aplicada e como conferir nos testes.
     /wize-no-ai-slop            Higiene de escrita para texto de usuário final:
                                 remove padrões de "AI slop" e palavras de enchimento
                                 preservando a voz do autor; cobre também commits e PRs.

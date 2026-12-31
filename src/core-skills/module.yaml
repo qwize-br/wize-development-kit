@@ -18,7 +18,7 @@ skills:
     description: "Interview in short numbered rounds, every question with a recommended answer, to reach shared understanding before drafting; also attacks or defends an idea that already exists."
   - code: wize-eli5
     name: "ELI5"
-    description: "Explain anything to anyone — adapts vocabulary, analogies, tone, depth and framing to the audience (age, role, relationship)."
+    description: "Adapt explanations to the audience. For project questions, trace behavior and changes through code and tests in read-only mentoring mode."
   - code: wize-no-ai-slop
     name: "No AI Slop"
     description: "Writing hygiene for end-user prose and agent-written commits and PRs — removes 18 AI-generated patterns and banned words while preserving the writer's voice; also detects slop without rewriting."
