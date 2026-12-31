@@ -223,6 +223,9 @@ Transversales:
                                 jefe, especialista), listas para enviar y responder.
     /wize-handoff               Traspaso de una página a otra conversación, agente o
                                 persona: estado verificado, próximos pasos, qué falló.
+    /wize-eli5                  Adapta la explicación a quien pregunta. Ante dudas como
+                                “¿Dónde veo esto en el código?”, la mentoría muestra
+                                dónde se aplica la regla y cómo verificarla en las pruebas.
     /wize-no-ai-slop            Higiene de escrita para texto de usuario final:
                                 elimina patrones de "AI slop" y palabras de relleno
                                 preservando la voz del autor; cubre también commits y PRs.

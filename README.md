@@ -221,9 +221,9 @@ Cross-cutting:
                                 boss, specialist), ready to send and answer alone.
     /wize-handoff               One-page handoff to another conversation, agent or
                                 person: checked state, next steps, what already failed.
-    /wize-eli5                  Explain anything to anyone — vocabulary, analogies,
-                                tone, depth and framing calibrated to the audience
-                                (age, role, relationship).
+    /wize-eli5                  Tailor explanations to the audience. For questions
+                                like “Where is this rule enforced?”, mentoring mode
+                                traces the code and shows how to check the tests.
     /wize-no-ai-slop            Writing hygiene for end-user-facing prose: removes
                                 AI-slop patterns and filler while preserving the
                                 writer's voice, and agent-written commit/PR text.

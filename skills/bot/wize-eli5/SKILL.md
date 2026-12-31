@@ -1,6 +1,6 @@
 ---
 name: wize-eli5
-description: "Use quando alguém pedir para explicar um conceito, trecho de código, erro ou decisão para um público específico — adapta vocabulário, analogias, tom, profundidade e framing ao ouvinte."
+description: "Use para explicar conceitos, erros, código ou decisões no nível de quem pergunta. Para dúvidas sobre o projeto, ative a mentoria e mostre onde o comportamento é definido, o que mudou e como conferir nos testes."
 ---
 
 # ELI5
@@ -46,11 +46,26 @@ Role-specific framing:
 
 ## Step 3 — Explain
 
+For questions about a specific implementation, change or test, use the mentoring mode below. For general questions, use the usual explanation steps.
+
 1. **One idea per beat.** Short sentences. If the explanation needs more than ~5 beats, structure it (numbered steps or a tiny table).
 2. **Lead with the analogy for non-technical audiences** — then, only if asked, bridge to the real mechanism ("it's like a library card catalog… and the actual index is a B-tree").
 3. **For code**: show the *behavior* first (what it does), then the *why* (why it exists), then the *how* (mechanism) — in that order, stopping at the depth the audience needs.
 4. **For errors**: plain-language what happened → why it happened → what we do about it. Never dump a stack trace at a non-technical audience.
 5. **For decisions**: the decision → the reason → the alternative considered → the cost of being wrong.
+
+### Mentoring mode — show me where it happens
+
+Use this mode for questions like “Where does our app enforce that rule?”, “What did Shuri just change?” or “What does this test prove?”. Keep the audience and language from the conversation.
+
+Work in read-only mode. Leave files, project state and environments untouched. Never use production to demonstrate an answer. Omit secrets and personal data. Without repository access, use the supplied material and ask for the smallest missing excerpt only if it would change the answer.
+
+1. **Follow one path.** Start at the action the person describes. Trace the caller and any relevant registration or configuration to the line that decides the outcome. For a change, compare the relevant diff with the previous behavior. Check the scope before attributing changes to someone.
+2. **Explain the result first.** Give the searchable technical term in plain language. Link to the files and lines you actually checked, or identify the symbol in a supplied snippet. When helpful, quote a few exact lines in a fenced block with the language and walk a fictional input through the decision to the visible result.
+3. **Separate intent from behavior.** For “why”, look for a decision record, story or comment. Label inferred motives as hypotheses. Point out any gap between the documented goal, the code and what was observed at runtime.
+4. **Show how to check.** For a verification question, find the assertion that would fail if the rule changed. Explain what it covers and one relevant limit. Distinguish reading a test from seeing it pass. If evidence is missing, name the specific check that would settle the question.
+
+Keep a short answer short. On follow-up, continue from the last verified point.
 
 ## Step 4 — Verify comprehension
 

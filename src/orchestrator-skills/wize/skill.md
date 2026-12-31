@@ -57,7 +57,7 @@ Never pick Quick Dev to dodge writing artifacts. If the demand needs an AC, it i
 
 ### Step 2a — intent-based routing (check first)
 
-When the user's message contains a clear intent phrase, route directly to the matching skill. The intent table maps user language to skills. Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and the small words in between ("criar uma story" is "criar story"); another form of the same verb counts too. Longest match wins; on a tie, the phrase that comes first in the message.
+When the user's message contains a clear intent phrase, route directly to the matching skill. The intent table maps user language to skills. Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and the small words in between ("criar uma story" is "criar story"); another form of the same verb counts too. Longest match wins; on a tie, the phrase that comes first in the message. A row marked *(mentoring mode)* wins only when no other route matches: "explica esse diff e corrige o bug" is a fix.
 
 If multiple intents match, pick the most specific (longest phrase match). If still ambiguous, ask one clarifying question. In text-only harnesses, ask that question. In rich-UI harnesses, offer a menu of the matching options.
 

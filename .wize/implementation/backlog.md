@@ -61,6 +61,7 @@ H2: intent routing table, H3: sprint_status.yaml typo no wize-release).
 
 ### Próximo epic dirigido por uso real
 
+- Em revisão — mentoria em `wize-eli5`. Quem pergunta onde uma regra é aplicada deve conseguir seguir o código e conferir o que o teste cobre. Sem repositório, a explicação se limita ao material fornecido. A tabela de intenções é verificada em `test/intent-triggers.test.js`.
 - Após um projeto real, rodar `/wize-investigate` em problemas observados.
 - Coletar feedback dos agentes (qual skill pediu mais clarificações?).
 - Adicionar demandas conforme necessário.

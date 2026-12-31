@@ -17,7 +17,7 @@ Skills that work in a bot with no repository: interviews, research, briefs, writ
 | [`wize-domain-research`](bot/wize-domain-research/SKILL.md) | Use quando precisar pesquisar um domínio de negócio, indústria ou setor. |
 | [`wize-editorial-review-prose`](bot/wize-editorial-review-prose/SKILL.md) | Use quando um artefato Wize (brief, PRD, ADR, gate) precisar de revisão de prosa — clareza, tom, jargão e precisão. |
 | [`wize-editorial-review-structure`](bot/wize-editorial-review-structure/SKILL.md) | Use quando um artefato Wize precisar de revisão estrutural — seções obrigatórias, ordenação e níveis de heading. |
-| [`wize-eli5`](bot/wize-eli5/SKILL.md) | Use quando alguém pedir para explicar um conceito, trecho de código, erro ou decisão para um público específico — adapta vocabulário, analogias, tom, profundidade e framing ao ouvinte. |
+| [`wize-eli5`](bot/wize-eli5/SKILL.md) | Use para explicar conceitos, erros, código ou decisões no nível de quem pergunta. Para dúvidas sobre o projeto, ative a mentoria e mostre onde o comportamento é definido, o que mudou e como conferir… |
 | [`wize-grill`](bot/wize-grill/SKILL.md) | Use quando uma demanda chegar vaga e precisar de entrevista exaustiva para alcançar entendimento compartilhado antes de produzir qualquer artefato. |
 | [`wize-handoff`](bot/wize-handoff/SKILL.md) | Use quando o trabalho precisar continuar em outra conversa, com outro agente ou com outra pessoa — gera um documento de passagem curto, com o estado conferido, o que falta e por onde começar. |
 | [`wize-market-research`](bot/wize-market-research/SKILL.md) | Use quando precisar pesquisar mercado, concorrentes, tendências ou posicionamento. |

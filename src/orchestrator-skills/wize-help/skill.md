@@ -69,9 +69,11 @@ Never pick Quick Dev to dodge writing artifacts. If the demand needs an AC, it i
 
 ### Step 2c — intent-based routing (check first)
 
-When the user's message contains a clear intent phrase, route directly to the matching skill. The intent table maps user language to skills. Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and the small words in between ("criar uma story" is "criar story"); another form of the same verb counts too. Longest match wins; on a tie, the phrase that comes first in the message.
+When the user's message contains a clear intent phrase, route directly to the matching skill. The intent table maps user language to skills. Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and the small words in between ("criar uma story" is "criar story"); another form of the same verb counts too. Longest match wins; on a tie, the phrase that comes first in the message. A row marked *(mentoring mode)* wins only when no other route matches: "explica esse diff e corrige o bug" is a fix.
 
 If multiple intents match, pick the most specific (longest phrase match). If still ambiguous, ask one clarifying question. In text-only harnesses, ask that question. In rich-UI harnesses, offer a menu of the matching options.
+
+For a read-only question about how this project works, route to `wize-eli5` in mentoring mode and stop before kit maintenance (Step 2.5). Keep requests to review, debug or change code on their respective routes.
 
 **Fuzzy demand → suggest a grill.** When the route lands on an authoring step (brief, PRD, epics/stories, architecture, plan) and the demand still carries unresolved decisions, append one line: *"Want me to grill you first (`wize-grill`)? Sharper answers, sharper {artifact}."* Suggest, never force — and never for Quick Dev.
 
@@ -110,7 +112,7 @@ Adapters ausentes (skills or `/wize-*` commands missing in this checkout) → hy
 
 ### Intent routing table
 
-Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and the small words in between ("criar uma story" is "criar story"); another form of the same verb counts too. Longest match wins; on a tie, the phrase that comes first in the message. When no intent matches, fall back to the phase heuristic (Step 2b).
+Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and the small words in between ("criar uma story" is "criar story"); another form of the same verb counts too. Longest match wins; on a tie, the phrase that comes first in the message. A row marked *(mentoring mode)* wins only when no other route matches: "explica esse diff e corrige o bug" is a fix. When no intent matches, fall back to the phase heuristic (Step 2b).
 
 **Research:**
 | Intent phrases | Skill |
@@ -196,6 +198,7 @@ Match on whole words (`ADR` does not match "quadro"), ignoring case, accents and
 | "handoff", "passagem de bastão", "continuar em outra conversa", "continuar em outro chat", "passar para outro agente" | `wize-handoff` |
 | "questionário", "questionnaire", "perguntas para enviar", "perguntas para o cliente" | `wize-questionnaire` |
 | "eli5", "explica como se eu tivesse", "explica para leigo", "explicar para leigo", "explain like" | `wize-eli5` |
+| "onde vejo isso no código", "explica esse diff", "o que esse teste garante", "o que a Shuri mudou", "o que a Shuri acabou de alterar", "where is this rule enforced", "walk me through this diff", "what does this test prove", "dónde veo esto en el código" | `wize-eli5` (mentoring mode) |
 | "ai slop", "cara de IA", "escrito por IA", "humanizar texto" | `wize-no-ai-slop` |
 | "palito", "stick figure", "explica com desenho" | `wize-palito` |
 | "quadro branco", "whiteboard" | `wize-whiteboard` |
