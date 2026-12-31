@@ -3,7 +3,8 @@
  * by the rule written above it: whole words; case, accents and small words
  * ignored; longest phrase wins, then the first one in the sentence. It checks
  * the table, not the model that reads it. Verb forms are left to the model, so
- * the table lists the ones people use most.
+ * the table lists the ones people use most. A "(mentoring mode)" row yields to
+ * any other route.
  */
 'use strict';
 
@@ -19,7 +20,7 @@ const fold = (s) => {
   return ` ${words.filter(w => !SMALL.has(w)).join(' ')} `;
 };
 
-// -> [{ phrases, target }] where target is a wize-* code, or null for a row
+// -> [{ phrases, target, yields }] where target is a wize-* code, or null for a row
 // that answers directly instead of dispatching a skill.
 function readTable(file = HELP) {
   const text = fs.readFileSync(file, 'utf-8');
@@ -28,7 +29,8 @@ function readTable(file = HELP) {
     const cells = l.split(/(?<!\\)\|/).map(c => c.trim());
     return {
       phrases: [...cells[1].matchAll(/"([^"]+)"/g)].map(m => m[1]),
-      target: (cells[2].match(/`(wize-[a-z0-9-]+)`/) || [])[1] || null
+      target: (cells[2].match(/`(wize-[a-z0-9-]+)`/) || [])[1] || null,
+      yields: cells[2].includes('(mentoring mode)')
     };
   });
 }
@@ -36,9 +38,9 @@ function readTable(file = HELP) {
 // -> { target, phrase } or null when nothing matches.
 function resolve(sentence, table) {
   const s = fold(sentence);
-  const hits = table.flatMap(r => r.phrases.map(phrase => ({ target: r.target, phrase, key: fold(phrase), at: s.indexOf(fold(phrase)) })))
+  const hits = table.flatMap(r => r.phrases.map(phrase => ({ target: r.target, yields: r.yields, phrase, key: fold(phrase), at: s.indexOf(fold(phrase)) })))
     .filter(h => h.at !== -1)
-    .sort((x, y) => y.key.length - x.key.length || x.at - y.at);
+    .sort((x, y) => x.yields - y.yields || y.key.length - x.key.length || x.at - y.at);
   return hits.length ? { target: hits[0].target, phrase: hits[0].phrase } : null;
 }
 

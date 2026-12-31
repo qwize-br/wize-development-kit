@@ -93,6 +93,16 @@ for (const [code, sentences] of Object.entries(CASES)) {
   }
 }
 
+test('mentoring yields to a request to review, fix or debug', () => {
+  assert.ok(table.some(r => r.yields), 'no row is marked (mentoring mode)');
+  const work = {
+    'faz um code review do que a Shuri mudou': 'wize-code-review',
+    'explica esse diff e corrige o bug': 'wize-quick-dev',
+    'investiga o que esse teste garante': 'wize-investigate'
+  };
+  for (const [s, code] of Object.entries(work)) assert.strictEqual(resolve(s, table).target, code, s);
+});
+
 test('everyday sentences do not trigger a skill', () => {
   for (const s of NO_MATCH) assert.strictEqual(resolve(s, table), null, `"${s}" matched`);
 });
