@@ -7,6 +7,13 @@ Format inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > **0.10.0 and earlier are in Brazilian Portuguese** and are kept verbatim as a
 > historical record (not back-translated).
 
+## [0.32.0] — 2026-12-31
+
+### Added
+
+- **Mentoring mode in `wize-eli5`** (by @jorgepedro7, #33): questions about this project, such as "Where is this rule enforced?", "What did Shuri just change?" or "What does this test prove?", are answered from the code and the diff, read-only, with the lines that were checked. It separates documented reasons from hypotheses, and a test that was read from a test that was run. Without the repository, it stays within the supplied material.
+- **Intent routing**: nine mentoring phrases in Portuguese, English and Spanish. They win only when no other route matches, so "explica esse diff e corrige o bug" is still a fix.
+
 ## [0.31.0] — 2026-12-30
 
 Version 0.30.0 was never published to npm: this release is the first one there with the Orca plugin, `wize-palito` and `wize-whiteboard` described in the 0.30.0 entry.
